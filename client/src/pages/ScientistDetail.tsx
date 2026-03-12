@@ -10,6 +10,9 @@ import { ArrowLeft, Award, Lock, Unlock, ChevronRight, Atom, Dna, Calculator } f
 import { getScientistBySlug, scientists } from '@/data/scientists';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import NightLaboratory from '@/components/marie-curie/NightLaboratory';
+import GlowingFrascos from '@/components/marie-curie/GlowingFrascos';
+import NobelBadge from '@/components/marie-curie/NobelBadge';
 
 // ---- HERO SECTION ----
 function ScientistHero({ scientist }: { scientist: ReturnType<typeof getScientistBySlug> }) {
@@ -718,39 +721,11 @@ export default function ScientistDetail() {
     <div className="min-h-screen bg-black">
       {/* Marie Curie: Modo Laboratório Noturno */}
       <AnimatePresence>
-        {isMarieLab && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black flex items-center justify-center"
-          >
-            <div className="text-center">
-              {/* Frascos brilhando */}
-              <div className="flex justify-center gap-4 mb-8">
-                {[0, 1, 2, 3].map((i) => (
-                  <motion.div
-                    key={i}
-                    className="w-6 h-16 rounded-b-full animate-radioactive"
-                    style={{
-                      background: `linear-gradient(to bottom, rgba(0,191,255,0.9), rgba(0,100,200,0.4))`,
-                      boxShadow: '0 0 20px #00BFFF, 0 0 40px rgba(0,191,255,0.5)',
-                    }}
-                    animate={{ scaleY: [1, 1.1, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity, delay: i * 0.3 }}
-                  />
-                ))}
-              </div>
-              <p className="text-[#00BFFF] font-mono text-sm animate-pulse">
-                Entrando no laboratório de Marie Curie...
-              </p>
-              <p className="text-white/20 font-mono text-xs mt-2">
-                Paris, 1898 · Laboratório Noturno
-              </p>
-            </div>
-          </motion.div>
-        )}
+        {isMarieLab && <NightLaboratory />}
       </AnimatePresence>
+
+      {/* Frascos brilhando na página */}
+      {isMarie && labDone && <GlowingFrascos />}
 
       <Navbar />
       <ScientistHero scientist={scientist} />
@@ -759,6 +734,13 @@ export default function ScientistDetail() {
       <GenderBarriersSection scientist={scientist} />
       <LegacySection scientist={scientist} />
       <SecretSection scientist={scientist} />
+
+      {/* Nobel Badge para Marie Curie */}
+      {isMarie && labDone && (
+        <div className="fixed top-32 left-1/2 -translate-x-1/2 z-40">
+          <NobelBadge />
+        </div>
+      )}
 
       {/* Related scientists */}
       <section className="py-16 bg-[#0A0A1A]">

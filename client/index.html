@@ -5,14 +5,94 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
     <title>Mulheres na Ciência — Uma Jornada pelo Universo</title>
     <meta name="description" content="Explore o universo das mulheres que mudaram a ciência. Uma experiência imersiva de viagem espacial pelas descobertas que transformaram o mundo." />
+    <meta name="keywords" content="mulheres cientístas, história da ciência, Marie Curie, Rosalind Franklin, Katherine Johnson, Emmy Noether, ciência, educação" />
+    <meta name="author" content="Mulheres na Ciência" />
     <meta name="theme-color" content="#000000" />
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mulheresnaciencia.online" />
+    <meta property="og:title" content="Mulheres na Ciência — Uma Jornada pelo Universo" />
+    <meta property="og:description" content="Explore o universo das mulheres que mudaram a ciência. Uma experiência imersiva de viagem espacial pelas descobertas que transformaram o mundo." />
+    <meta property="og:image" content="https://mulheresnaciencia.online/og-image.png" />
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://mulheresnaciencia.online" />
+    <meta property="twitter:title" content="Mulheres na Ciência — Uma Jornada pelo Universo" />
+    <meta property="twitter:description" content="Explore o universo das mulheres que mudaram a ciência. Uma experiência imersiva de viagem espacial." />
+    <meta property="twitter:image" content="https://mulheresnaciencia.online/og-image.png" />
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="https://mulheresnaciencia.online" />
+    
+    <!-- Preload critical fonts -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&display=swap" as="style" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='45' fill='%2300BFFF'/><circle cx='50' cy='50' r='35' fill='none' stroke='%23000' stroke-width='2'/><circle cx='50' cy='50' r='5' fill='%23F59E0B'/></svg>" />
   </head>
   <body>
+    <!-- Loading screen -->
+    <div id="loading-screen" style="position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-center; z-index: 9999; opacity: 1; transition: opacity 0.5s ease-out;">
+      <style>
+        @keyframes atom-orbit {
+          0% { transform: rotateZ(0deg); }
+          100% { transform: rotateZ(360deg); }
+        }
+        @keyframes atom-pulse {
+          0%, 100% { r: 8; }
+          50% { r: 12; }
+        }
+        .atom-container {
+          animation: atom-orbit 3s linear infinite;
+        }
+        .atom-electron {
+          animation: atom-pulse 1.5s ease-in-out infinite;
+        }
+      </style>
+      <svg width="100" height="100" viewBox="0 0 100 100" style="filter: drop-shadow(0 0 20px rgba(0, 191, 255, 0.5));">
+        <!-- Núcleo -->
+        <circle cx="50" cy="50" r="6" fill="#F59E0B" />
+        <!-- Órbita 1 -->
+        <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(0, 191, 255, 0.3)" stroke-width="1" />
+        <!-- Órbita 2 -->
+        <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(0, 191, 255, 0.2)" stroke-width="1" />
+        <!-- Elétron 1 -->
+        <g class="atom-container" style="transform-origin: 50px 50px;">
+          <circle class="atom-electron" cx="75" cy="50" r="8" fill="#00BFFF" />
+        </g>
+        <!-- Elétron 2 -->
+        <g class="atom-container" style="transform-origin: 50px 50px; animation-delay: -1s;">
+          <circle class="atom-electron" cx="35" cy="70" r="8" fill="#A855F7" />
+        </g>
+        <!-- Elétron 3 -->
+        <g class="atom-container" style="transform-origin: 50px 50px; animation-delay: -2s;">
+          <circle class="atom-electron" cx="35" cy="30" r="8" fill="#F59E0B" />
+        </g>
+      </svg>
+      <p style="position: absolute; bottom: 40px; color: #00BFFF; font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Carregando universo...</p>
+    </div>
+    
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // Hide loading screen when app is mounted
+      window.addEventListener('load', () => {
+        const loadingScreen = document.getElementById('loading-screen');
+        if (loadingScreen) {
+          setTimeout(() => {
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+              loadingScreen.style.display = 'none';
+            }, 500);
+          }, 500);
+        }
+      });
+    </script>
     <script
       defer
       src="%VITE_ANALYTICS_ENDPOINT%/umami"

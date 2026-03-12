@@ -4,11 +4,15 @@
 // Abaixo: discriminação e preconceito (vermelho)
 // ============================================================
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface TimelineEvent {
   year: number;
@@ -99,10 +103,28 @@ function TimelineCard({ event, side }: { event: TimelineEvent; side: 'top' | 'bo
 export default function Timeline() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
+  const timelineContainerRef = useRef<HTMLDivElement>(null);
   const headerInView = useInView(headerRef, { once: true });
 
   const achievements = events.filter((e) => e.type === 'achievement');
   const barriers = events.filter((e) => e.type === 'barrier');
+
+  useEffect(() => {
+    // Animate background color as user scrolls
+    if (timelineContainerRef.current) {
+      gsap.to(timelineContainerRef.current, {
+        scrollTrigger: {
+          trigger: timelineContainerRef.current,
+          start: 'top center',
+          end: 'bottom center',
+          scrub: 1,
+          markers: false,
+        },
+        backgroundColor: '#0A0A1A',
+        duration: 1,
+      });
+    }
+  }, []);
 
   const scroll = (dir: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -111,7 +133,7 @@ export default function Timeline() {
   };
 
   return (
-    <div className="min-h-screen bg-black">
+    <div ref={timelineContainerRef} className="min-h-screen bg-black transition-colors duration-500">
       <Navbar />
 
       {/* Header */}

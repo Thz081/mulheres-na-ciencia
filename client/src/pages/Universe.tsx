@@ -206,6 +206,43 @@ export default function Universe() {
       camera.position.z = Math.max(20, Math.min(150, camera.position.z + e.deltaY * 0.05));
     };
 
+    // ---- TOUCH EVENTS FOR MOBILE ----
+    let touchStartDistance = 0;
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        touchStartDistance = Math.sqrt(dx * dx + dy * dy);
+      } else if (e.touches.length === 1) {
+        isDraggingRef.current = true;
+        previousMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        mount.style.cursor = 'grabbing';
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const currentDistance = Math.sqrt(dx * dx + dy * dy);
+        const delta = currentDistance - touchStartDistance;
+        camera.position.z = Math.max(20, Math.min(150, camera.position.z - delta * 0.1));
+        touchStartDistance = currentDistance;
+      } else if (e.touches.length === 1 && isDraggingRef.current) {
+        const deltaX = e.touches[0].clientX - previousMouseRef.current.x;
+        const deltaY = e.touches[0].clientY - previousMouseRef.current.y;
+        targetRotationRef.current.y += deltaX * 0.005;
+        targetRotationRef.current.x += deltaY * 0.005;
+        previousMouseRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+    };
+
+    const handleTouchEnd = () => {
+      isDraggingRef.current = false;
+      mount.style.cursor = 'grab';
+      touchStartDistance = 0;
+    };
+
     const handleResize = () => {
       camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
@@ -217,6 +254,9 @@ export default function Universe() {
     mount.addEventListener('mouseup', handleMouseUp);
     mount.addEventListener('click', handleClick);
     mount.addEventListener('wheel', handleWheel);
+    mount.addEventListener('touchstart', handleTouchStart, { passive: true });
+    mount.addEventListener('touchmove', handleTouchMove, { passive: true });
+    mount.addEventListener('touchend', handleTouchEnd);
     window.addEventListener('resize', handleResize);
     mount.style.cursor = 'grab';
 
@@ -261,11 +301,12 @@ export default function Universe() {
       mount.removeEventListener('mouseup', handleMouseUp);
       mount.removeEventListener('click', handleClick);
       mount.removeEventListener('wheel', handleWheel);
+      mount.removeEventListener('touchstart', handleTouchStart);
+      mount.removeEventListener('touchmove', handleTouchMove);
+      mount.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('resize', handleResize);
       renderer.dispose();
-      if (mount.contains(renderer.domElement)) {
-        mount.removeChild(renderer.domElement);
-      }
+      mount.removeChild(renderer.domElement);
     };
   }, [handleStarClick]);
 

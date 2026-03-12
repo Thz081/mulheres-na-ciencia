@@ -10,6 +10,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Atom, Dna, Calculator, ChevronRight, RotateCcw, Check, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import CurieLab from '@/components/laboratory/CurieLab';
+import DNAPuzzle from '@/components/laboratory/DNAPuzzle';
+import OrbitCalculator from '@/components/laboratory/OrbitCalculator';
 
 // ---- EXPERIMENTO 1: CONTADOR GEIGER ----
 function GeigerCounter() {
@@ -308,8 +311,8 @@ function DNAAssembly() {
   );
 }
 
-// ---- EXPERIMENTO 3: CALCULADORA DE ÓRBITA ----
-function OrbitCalculator() {
+// ---- EXPERIMENTO 3: CALCULADORA DE ÓRBITA (OLD) ----
+function OldOrbitCalculator() {
   const [altitude, setAltitude] = useState(400); // km
   const [mass, setMass] = useState(100000); // kg
   const [calculated, setCalculated] = useState(false);
@@ -473,7 +476,7 @@ const EXPERIMENTS = [
     subtitle: 'Katherine Johnson · Astrofísica',
     icon: <Calculator size={20} />,
     color: '#FBBF24',
-    component: OrbitCalculator,
+    component: () => <OrbitCalculator />,
   },
 ];
 

@@ -11,6 +11,7 @@ import { ChevronDown, ArrowRight, Star, Atom, Dna, Calculator } from 'lucide-rea
 import StarField from '@/components/home/StarField';
 import WarpTransition from '@/components/effects/WarpTransition';
 import { scientists } from '@/data/scientists';
+import { soundManager } from '@/lib/soundManager';
 
 // ---- HERO SECTION ----
 function HeroSection({ onEmbark }: { onEmbark: () => void }) {
@@ -24,6 +25,11 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
     const t3 = setTimeout(() => setBtnVisible(true), 2400);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
+
+  const handleEmbark = () => {
+    soundManager.playWarp();
+    onEmbark();
+  };
 
   const titleWords = "MULHERES".split('');
   const subtitle2Words = "NA CIÊNCIA".split('');
@@ -100,7 +106,7 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
           transition={{ duration: 0.6, type: 'spring' }}
         >
           <button
-            onClick={onEmbark}
+            onClick={handleEmbark}
             className="cosmos-btn group inline-flex items-center gap-3 text-sm"
           >
             <span>EMBARCAR NESSA JORNADA</span>

@@ -1,6 +1,7 @@
 // ============================================================
 // STARFIELD: Canvas Three.js com 5000 estrelas e parallax
-// Nebulosas geradas com gradientes em azul/roxo escuro
+// BUG FIX: Renomeado attribute 'color' para 'starColor' para
+// evitar conflito com vertexColors built-in do Three.js
 // ============================================================
 
 import { useEffect, useRef } from 'react';
@@ -22,7 +23,6 @@ export default function StarField({ className = '', starCount = 5000, interactiv
     const mount = mountRef.current;
     if (!mount) return;
 
-    // Configurar cena
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, mount.clientWidth / mount.clientHeight, 0.1, 2000);
     camera.position.z = 400;
@@ -37,52 +37,45 @@ export default function StarField({ className = '', starCount = 5000, interactiv
     // ---- ESTRELAS ----
     const starsGeometry = new THREE.BufferGeometry();
     const positions = new Float32Array(starCount * 3);
-    const colors = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3); // renomeado de 'colors' para clareza
     const sizes = new Float32Array(starCount);
 
     for (let i = 0; i < starCount; i++) {
-      // Posição esférica
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       const radius = Math.random() * 800 + 100;
 
-      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3]     = radius * Math.sin(phi) * Math.cos(theta);
       positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       positions[i * 3 + 2] = radius * Math.cos(phi);
 
-      // Cores: branco, azul claro, azul-roxo
       const colorChoice = Math.random();
       if (colorChoice < 0.6) {
         // Branco
-        colors[i * 3] = 1;
-        colors[i * 3 + 1] = 1;
-        colors[i * 3 + 2] = 1;
+        starColors[i * 3] = 1; starColors[i * 3 + 1] = 1; starColors[i * 3 + 2] = 1;
       } else if (colorChoice < 0.85) {
         // Azul claro
-        colors[i * 3] = 0.6;
-        colors[i * 3 + 1] = 0.8;
-        colors[i * 3 + 2] = 1;
+        starColors[i * 3] = 0.6; starColors[i * 3 + 1] = 0.8; starColors[i * 3 + 2] = 1;
       } else {
         // Dourado
-        colors[i * 3] = 1;
-        colors[i * 3 + 1] = 0.9;
-        colors[i * 3 + 2] = 0.5;
+        starColors[i * 3] = 1; starColors[i * 3 + 1] = 0.9; starColors[i * 3 + 2] = 0.5;
       }
 
       sizes[i] = Math.random() * 3 + 0.5;
     }
 
     starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    starsGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    // CORREÇÃO: usar 'starColor' em vez de 'color' para evitar conflito com Three.js built-in
+    starsGeometry.setAttribute('starColor', new THREE.BufferAttribute(starColors, 3));
     starsGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
 
     const starsMaterial = new THREE.ShaderMaterial({
       vertexShader: `
         attribute float size;
-        attribute vec3 color;
+        attribute vec3 starColor;
         varying vec3 vColor;
         void main() {
-          vColor = color;
+          vColor = starColor;
           vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
           gl_PointSize = size * (300.0 / -mvPosition.z);
           gl_Position = projectionMatrix * mvPosition;
@@ -98,7 +91,7 @@ export default function StarField({ className = '', starCount = 5000, interactiv
         }
       `,
       transparent: true,
-      vertexColors: true,
+      // CORREÇÃO: removido vertexColors: true — conflitava com o attribute 'color' manual
       depthWrite: false,
     });
 
@@ -141,7 +134,6 @@ export default function StarField({ className = '', starCount = 5000, interactiv
       window.addEventListener('mousemove', handleMouseMove);
     }
 
-    // ---- RESIZE ----
     const handleResize = () => {
       if (!mount) return;
       camera.aspect = mount.clientWidth / mount.clientHeight;
@@ -156,17 +148,14 @@ export default function StarField({ className = '', starCount = 5000, interactiv
       frameRef.current = requestAnimationFrame(animate);
       time += 0.0005;
 
-      // Rotação suave das estrelas
       stars.rotation.y = time * 0.1;
       stars.rotation.x = time * 0.05;
 
-      // Parallax com mouse
       if (interactive) {
         camera.position.x += (mouseRef.current.x * 15 - camera.position.x) * 0.02;
         camera.position.y += (-mouseRef.current.y * 10 - camera.position.y) * 0.02;
       }
 
-      // Pulso das nebulosas
       nebula1.scale.setScalar(1 + Math.sin(time * 2) * 0.05);
       nebula2.scale.setScalar(1 + Math.sin(time * 1.5 + 1) * 0.05);
 
