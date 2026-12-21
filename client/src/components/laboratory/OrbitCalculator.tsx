@@ -5,8 +5,16 @@ import { soundManager } from '@/lib/soundManager';
 export default function OrbitCalculator() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [angle, setAngle] = useState(0);
-  const [velocity, setVelocity] = useState(50);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [altitude, setAltitude] = useState(800);
+  // Modelo circular com raio em km e parâmetro gravitacional em km³/s².
+  const radius = 6371 + altitude;
+  const velocity = Math.sqrt(398600 / radius);
+  const period = (2 * Math.PI * radius) / velocity / 60;
+  const showSuccess = altitude === 400 && angle === 90;
+
+  useEffect(() => {
+    if (showSuccess) soundManager.playDiscovery();
+  }, [showSuccess]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -22,7 +30,7 @@ export default function OrbitCalculator() {
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
     const earthRadius = 20;
-    const orbitRadius = 80;
+    const orbitRadius = 75 + altitude / 50;
 
     // Draw orbit path
     ctx.strokeStyle = 'rgba(59, 130, 246, 0.3)';
@@ -73,7 +81,7 @@ export default function OrbitCalculator() {
     ctx.stroke();
 
     // Draw velocity vector
-    const vectorLength = (velocity / 100) * 40;
+    const vectorLength = velocity * 5;
     const vx = Math.cos(rad + Math.PI / 2) * vectorLength;
     const vy = Math.sin(rad + Math.PI / 2) * vectorLength;
 
@@ -98,15 +106,9 @@ export default function OrbitCalculator() {
     ctx.fillStyle = '#e0e7ff';
     ctx.font = '12px monospace';
     ctx.fillText(`Ângulo: ${angle.toFixed(0)}°`, 10, 20);
-    ctx.fillText(`Velocidade: ${velocity.toFixed(0)} km/s`, 10, 35);
+    ctx.fillText(`Velocidade: ${velocity.toFixed(2)} km/s`, 10, 35);
 
-    // Check for stable orbit (velocity around 50-70)
-    if (velocity >= 45 && velocity <= 75 && angle > 350) {
-      soundManager.playDiscovery();
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 3000);
-    }
-  }, [angle, velocity]);
+  }, [angle, velocity, altitude]);
 
   return (
     <div className="w-full space-y-6">
@@ -116,53 +118,37 @@ export default function OrbitCalculator() {
           ref={canvasRef}
           width={400}
           height={300}
-          className="border-2 border-purple-500/30 rounded-lg bg-slate-950"
+          aria-hidden="true" className="max-w-full h-auto border-2 border-purple-500/30 rounded-lg bg-slate-950"
         />
       </div>
 
-      {/* Controls */}
+      <p className="text-sm text-slate-200">
+        Ajuste a altitude para 400 km e posicione o satélite em 90°. Observe a seta tangente à órbita.
+      </p>
       <div className="space-y-4">
-        {/* Angle Slider */}
         <div>
-          <div className="flex justify-between items-center mb-2">
-            <label className="text-sm text-amber-400 font-bold">Ângulo Orbital</label>
-            <span className="text-amber-300 text-sm">{angle.toFixed(0)}°</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="360"
-            value={angle}
-            onChange={(e) => setAngle(Number(e.target.value))}
-            className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-amber-500"
-          />
-          <p className="text-xs text-slate-400 mt-1">Arraste para rotacionar o satélite</p>
+          <label htmlFor="orbit-angle">Ângulo orbital · {angle}°</label>
+          <input id="orbit-angle" type="range" min="0" max="360" step="5"
+            value={angle} aria-valuetext={`${angle} graus`}
+            onChange={e => setAngle(Number(e.target.value))}
+            className="block h-11 w-full accent-amber-500" />
         </div>
-
-        {/* Velocity Slider */}
         <div>
-          <div className="flex justify-between items-center mb-2">
-            <label className="text-sm text-purple-400 font-bold">Velocidade</label>
-            <span className="text-purple-300 text-sm">{velocity.toFixed(0)} km/s</span>
-          </div>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={velocity}
-            onChange={(e) => setVelocity(Number(e.target.value))}
-            className="w-full h-2 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-purple-500"
-          />
-          <p className="text-xs text-slate-400 mt-1">Velocidade ideal: 45-75 km/s</p>
+          <label htmlFor="orbit-altitude">Altitude · {altitude} km</label>
+          <input id="orbit-altitude" type="range" min="200" max="2000" step="50"
+            value={altitude} aria-valuetext={`${altitude} quilômetros`}
+            onChange={e => setAltitude(Number(e.target.value))}
+            className="block h-11 w-full accent-purple-500" />
         </div>
       </div>
-
-      {/* Info Box */}
-      <div className="p-3 rounded-lg bg-slate-900/50 border border-purple-500/30">
-        <p className="text-xs text-slate-300">
-          <span className="text-purple-400 font-bold">Dica:</span> Katherine Johnson calculava trajetórias assim para o Apollo 11. Encontre a velocidade certa para uma órbita estável!
-        </p>
-      </div>
+      <output className="block text-slate-100">
+        Velocidade orbital de {velocity.toFixed(2).replace('.', ',')} km/s ·
+        Período de {period.toFixed(1).replace('.', ',')} min
+      </output>
+      <p className="text-sm text-slate-300">
+        Modelo de órbita circular em torno da Terra, sem resistência do ar.
+        A velocidade diminui com a altitude. O desenho não está em escala.
+      </p>
 
       {/* Success Message */}
       {showSuccess && (
@@ -173,8 +159,8 @@ export default function OrbitCalculator() {
           className="p-4 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400 text-center"
         >
           <div className="text-2xl mb-2">🛰️</div>
-          <p className="text-amber-300 font-bold">Órbita Estável Alcançada!</p>
-          <p className="text-amber-400 text-sm">Katherine Johnson aprovaria seus cálculos.</p>
+          <p className="text-amber-300 font-bold">Desafio concluído!</p>
+          <p className="text-amber-400 text-sm">O ângulo muda a posição, mas a velocidade se mantém para a mesma altitude.</p>
         </motion.div>
       )}
 
@@ -182,8 +168,7 @@ export default function OrbitCalculator() {
       <button
         onClick={() => {
           setAngle(0);
-          setVelocity(50);
-          setShowSuccess(false);
+          setAltitude(800);
         }}
         className="w-full px-4 py-2 border border-purple-500 text-purple-400 rounded hover:bg-purple-500/10 transition-colors text-sm"
       >
