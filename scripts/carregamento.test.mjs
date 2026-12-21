@@ -36,6 +36,7 @@ test("o universo interativo cria a cena quando há WebGL", async t => {
   await page.goto(origem + "/universo");
   if (suporta) {
     await page.locator("canvas").waitFor();
+    assert.equal(await page.locator("#loading-screen").count(), 0);
     await page.getByText("Carregando universo...").waitFor({ state: "hidden" });
   } else {
     await page.getByText("Explore as cientistas sem animações.").waitFor();
