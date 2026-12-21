@@ -5,8 +5,9 @@
 
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Sheet, SheetTitle, SheetTrigger, SheetContent, SheetClose } from '@/components/ui/sheet';
+import { Menu } from 'lucide-react';
 
 const navLinks = [
   { href: '/universo', label: 'Universo' },
@@ -45,6 +46,13 @@ function AtomLogo() {
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const close = () => setMobileOpen(false);
+    desktop.addEventListener('change', close);
+    return () => desktop.removeEventListener('change', close);
+  }, []);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [location] = useLocation();
 
@@ -100,66 +108,34 @@ export default function Navbar() {
               ))}
             </div>
 
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="md:hidden text-white p-2 hover:text-[#00BFFF] transition-colors"
-            >
-              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger aria-label="Abrir menu" className="md:hidden text-white p-3">
+                <Menu aria-hidden size={20} />
+              </SheetTrigger>
+              <SheetContent aria-describedby={undefined} className="overflow-y-auto bg-black/95 text-white px-6 py-4">
+                <SheetTitle className="text-white">Navegação</SheetTitle>
+                <nav aria-label="Menu móvel">
+                  {navLinks.map(({ href, label }) => (
+                    <SheetClose key={href} asChild>
+                      <Link href={href} aria-current={location === href ? "page" : undefined}
+                        className="block py-4 border-b border-white/20 aria-[current=page]:text-sky-300 focus-visible:outline-2">
+                        {label}
+                      </Link>
+                    </SheetClose>
+                  ))}
+                </nav>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </motion.nav>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: '100%' }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: '100%' }}
-            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-y-0 right-0 w-72 z-40 bg-black/95 backdrop-blur-xl border-l border-white/10 flex flex-col pt-20 px-6"
-          >
-            {navLinks.map((link, i) => (
-              <motion.div
-                key={link.href}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.05 + 0.1 }}
-              >
-                <Link href={link.href}>
-                  <div className={`py-4 border-b border-white/5 font-display font-medium text-lg transition-colors ${
-                    location === link.href ? 'text-[#00BFFF]' : 'text-white/70 hover:text-white'
-                  }`}>
-                    {link.label}
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Mobile overlay */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 z-30 bg-black/50 md:hidden"
-          />
-        )}
-      </AnimatePresence>
     </>
   );
 }
 
 function NavLink({ href, label, active }: { href: string; label: string; active: boolean }) {
   return (
-    <Link href={href}>
+    <Link href={href} aria-current={active ? "page" : undefined}>
       <motion.div
         className={`relative px-4 py-2 text-sm font-medium tracking-wide transition-colors group ${
           active ? 'text-[#00BFFF]' : 'text-white/60 hover:text-white'
