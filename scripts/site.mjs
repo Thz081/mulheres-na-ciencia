@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
 
-export async function abrirSite(t) {
+export async function abrirSite(t, contexto = {}) {
   const servidor = await preview({
     preview: { host: "127.0.0.1", port: 0, open: false },
   });
@@ -11,7 +11,7 @@ export async function abrirSite(t) {
     await servidor.close();
   });
   browser = await chromium.launch();
-  const page = await browser.newPage();
+  const page = await browser.newPage(contexto);
   page.setDefaultTimeout(10000);
   const origem = "http://127.0.0.1:" + servidor.httpServer.address().port;
   await page.route("**/*", route => {
