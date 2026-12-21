@@ -50,6 +50,7 @@ export default function Footer() {
                 { href: '/cientistas', label: 'Todas as Cientistas' },
                 { href: '/laboratorio', label: 'Laboratório' },
                 { href: '/linha-do-tempo', label: 'Linha do Tempo' },
+                { href: "/genero-e-ciencia", label: "Gênero e Ciência" },
                 { href: '/quiz', label: 'Quiz' },
               ].map((link) => (
                 <Link key={link.href} href={link.href}>
