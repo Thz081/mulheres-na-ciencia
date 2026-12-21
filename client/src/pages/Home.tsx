@@ -10,10 +10,19 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { ChevronDown, ArrowRight, Star, Atom, Dna, Calculator } from 'lucide-react';
-import StarField from '@/components/home/StarField';
+import { lazy, Suspense } from "react";
+import { useVisualEffects } from "@/useVisualEffects";
 import WarpTransition from '@/components/effects/WarpTransition';
 import { scientists } from '@/data/scientists';
 import { soundManager } from '@/lib/soundManager';
+
+const AnimatedStars = lazy(() => import("@/components/home/StarField"));
+
+function StarField(props: React.ComponentProps<typeof AnimatedStars>) {
+  const enabled = useVisualEffects();
+  if (!enabled) return null;
+  return <Suspense fallback={null}><AnimatedStars {...props} /></Suspense>;
+}
 
 // ---- HERO SECTION ----
 function HeroSection({ onEmbark }: { onEmbark: () => void }) {
