@@ -4,7 +4,7 @@
 // Resultado final com compartilhamento
 // ============================================================
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Star, RotateCcw, ArrowRight, Check, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
@@ -183,17 +183,32 @@ export default function Quiz() {
   const question = questions[current];
   const score = answers.filter(Boolean).length;
 
+  // A próxima pergunta só é montada quando a animação anterior termina.
+  const moveFocus = useRef(false);
+  const focusStep = useCallback((node: HTMLElement | null) => {
+    if (!node || !moveFocus.current) return;
+    moveFocus.current = false;
+    node.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!showConfetti) return;
+    const timer = window.setTimeout(() => setShowConfetti(false), 2000);
+    return () => window.clearTimeout(timer);
+  }, [showConfetti, current, finished]);
+
   const handleSelect = (optionIndex: number) => {
     if (selected !== null) return;
     setSelected(optionIndex);
     const correct = optionIndex === question.correct;
     setAnswers((prev) => [...prev, correct]);
     setShowExplanation(true);
-    if (correct) setShowConfetti(true);
-    setTimeout(() => setShowConfetti(false), 2000);
+    setShowConfetti(correct);
+
   };
 
   const handleNext = () => {
+    moveFocus.current = true;
     if (current < questions.length - 1) {
       setCurrent((c) => c + 1);
       setSelected(null);
@@ -205,6 +220,7 @@ export default function Quiz() {
   };
 
   const handleReset = () => {
+    moveFocus.current = true;
     setCurrent(0);
     setSelected(null);
     setAnswers([]);
@@ -294,7 +310,7 @@ export default function Quiz() {
               </div>
 
               {/* Question */}
-              <h2 className="font-display font-bold text-white text-xl md:text-2xl mb-8 leading-tight">
+              <h2 ref={focusStep} tabIndex={-1} className="scroll-mt-24 font-display font-bold text-white text-xl md:text-2xl mb-8 leading-tight">
                 {question.question}
               </h2>
 
@@ -346,7 +362,11 @@ export default function Quiz() {
                 })}
               </div>
 
-              {/* Explanation */}
+              <div role="status" aria-atomic="true" className="sr-only">
+                {selected !== null && (
+                  <span>{selected === question.correct ? "Correto!" : "Incorreto."} Resposta correta: {question.options[question.correct]}. {question.explanation}</span>
+                )}
+              </div>
               <AnimatePresence>
                 {showExplanation && (
                   <motion.div
@@ -361,7 +381,8 @@ export default function Quiz() {
                     <p className="font-mono text-xs uppercase tracking-widest mb-2" style={{ color: question.color }}>
                       {answers[answers.length - 1] ? '✓ Correto!' : '✗ Incorreto'}
                     </p>
-                    <p className="text-white/70 text-sm leading-relaxed">{question.explanation}</p>
+                    <p className="text-white mb-2">Resposta correta: <strong>{question.options[question.correct]}</strong></p>
+                    <p className="text-white/85 text-sm leading-relaxed">{question.explanation}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -394,7 +415,8 @@ export default function Quiz() {
               <div className="font-display font-bold text-white text-4xl mb-2">
                 {score}/{questions.length}
               </div>
-              <h2 className="font-display font-bold text-white text-2xl mb-2">
+              <h2 ref={focusStep} tabIndex={-1} className="scroll-mt-36 font-display font-bold text-white text-2xl mb-2">
+                <span className="sr-only">Resultado do quiz, {score} de {questions.length}. </span>
                 {getScoreMessage().title}
               </h2>
               <p className="text-white/50 mb-8">{getScoreMessage().text}</p>
