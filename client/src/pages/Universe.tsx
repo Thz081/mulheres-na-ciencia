@@ -1,3 +1,4 @@
+import { useReducedMotion } from "@/useReducedMotion";
 // ============================================================
 // UNIVERSO: Mapa estelar 3D interativo com Three.js
 // Cada cientista = uma estrela com tamanho e cor temáticos
@@ -18,6 +19,29 @@ interface HoveredStar {
 }
 
 export default function Universe() {
+  const reduced = useReducedMotion();
+  if (!reduced) return <InteractiveUniverse />;
+  return (
+    <main className="min-h-screen bg-black text-white p-6">
+      <a className="text-sky-300 underline" href="/">Voltar ao início</a>
+      <h1 className="my-6 text-3xl font-bold">Mapa do Universo</h1>
+      <p>Explore as cientistas sem animações.</p>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {scientists.map(person => (
+          <li key={person.slug}>
+            <a className="block rounded-xl border border-sky-300/40 p-4 hover:bg-sky-950"
+              href={`/cientistas/${person.slug}`}>
+              <strong>{person.name}</strong>
+              <span className="block text-sky-200">{person.field}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
+}
+
+function InteractiveUniverse() {
   const mountRef = useRef<HTMLDivElement>(null);
   const [hoveredStar, setHoveredStar] = useState<HoveredStar | null>(null);
   const [isLoading, setIsLoading] = useState(true);

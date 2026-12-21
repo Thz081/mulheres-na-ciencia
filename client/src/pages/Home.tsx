@@ -1,3 +1,4 @@
+import { useReducedMotion } from "@/useReducedMotion";
 // ============================================================
 // HOMEPAGE: Experiência épica de viagem espacial
 // Seções: Hero → Quote → Marie Curie → Carrossel → Numbers → CTA
@@ -15,19 +16,26 @@ import { soundManager } from '@/lib/soundManager';
 
 // ---- HERO SECTION ----
 function HeroSection({ onEmbark }: { onEmbark: () => void }) {
+  const reduced = useReducedMotion();
   const [titleVisible, setTitleVisible] = useState(false);
   const [subtitleVisible, setSubtitleVisible] = useState(false);
   const [btnVisible, setBtnVisible] = useState(false);
 
   useEffect(() => {
+    if (reduced) {
+      setTitleVisible(true);
+      setSubtitleVisible(true);
+      setBtnVisible(true);
+      return;
+    }
     const t1 = setTimeout(() => setTitleVisible(true), 300);
     const t2 = setTimeout(() => setSubtitleVisible(true), 1800);
     const t3 = setTimeout(() => setBtnVisible(true), 2400);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, []);
+  }, [reduced]);
 
   const handleEmbark = () => {
-    soundManager.playWarp();
+    if (!reduced) soundManager.playWarp();
     onEmbark();
   };
 
@@ -63,7 +71,7 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
               key={i}
               initial={{ opacity: 0, y: 60 }}
               animate={titleVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: i * 0.05 + 0.2, ease: [0.16, 1, 0.3, 1] }}
+              transition={reduced ? { duration: 0 } : { duration: 0.6, delay: i * 0.05 + 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="font-display font-bold text-white leading-none"
               style={{ fontSize: 'clamp(3rem, 10vw, 8rem)' }}
             >
@@ -79,7 +87,7 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
               key={i}
               initial={{ opacity: 0, y: 60 }}
               animate={titleVisible ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: i * 0.05 + 0.6, ease: [0.16, 1, 0.3, 1] }}
+              transition={reduced ? { duration: 0 } : { duration: 0.6, delay: i * 0.05 + 0.6, ease: [0.16, 1, 0.3, 1] }}
               className="font-display font-bold gradient-text-blue leading-none"
               style={{ fontSize: 'clamp(3rem, 10vw, 8rem)' }}
             >
@@ -103,7 +111,7 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={btnVisible ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.6, type: 'spring' }}
+          transition={reduced ? { duration: 0 } : { duration: 0.6, type: 'spring' }}
         >
           <button
             onClick={handleEmbark}
@@ -125,7 +133,7 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
         <span className="text-white/30 text-xs font-mono tracking-widest uppercase">scroll</span>
         <motion.div
           animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          transition={{ duration: 2, repeat: reduced ? 0 : Infinity, ease: 'easeInOut' }}
         >
           <ChevronDown size={16} className="text-white/30" />
         </motion.div>
@@ -136,6 +144,7 @@ function HeroSection({ onEmbark }: { onEmbark: () => void }) {
 
 // ---- QUOTE SECTION ----
 function QuoteSection() {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
 
@@ -161,7 +170,7 @@ function QuoteSection() {
             }}
             transition={{
               duration: Math.random() * 8 + 6,
-              repeat: Infinity,
+              repeat: reduced ? 0 : Infinity,
               delay: Math.random() * 4,
               ease: 'easeInOut',
             }}
@@ -191,6 +200,7 @@ function QuoteSection() {
 
 // ---- MARIE CURIE SECTION ----
 function MarieCurieSection() {
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-50px' });
 
@@ -216,7 +226,7 @@ function MarieCurieSection() {
             }}
             transition={{
               duration: Math.random() * 6 + 4,
-              repeat: Infinity,
+              repeat: reduced ? 0 : Infinity,
               delay: Math.random() * 6,
               ease: 'easeOut',
             }}
@@ -266,7 +276,7 @@ function MarieCurieSection() {
                     zIndex: 20,
                   }}
                   animate={{ y: [0, -5, 0] }}
-                  transition={{ duration: 2 + i * 0.5, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 2 + i * 0.5, repeat: reduced ? 0 : Infinity, ease: 'easeInOut' }}
                 />
               ))}
             </div>
@@ -336,17 +346,19 @@ function MarieCurieSection() {
 
 // ---- SCIENTISTS CAROUSEL ----
 function ScientistsCarousel() {
+  const reduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: '-50px' });
   const featured = scientists.slice(0, 6);
 
   useEffect(() => {
+    if (reduced) return;
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % featured.length);
     }, 3000);
     return () => clearInterval(interval);
-  }, [featured.length]);
+  }, [featured.length, reduced]);
 
   return (
     <section ref={ref} className="py-24 bg-black overflow-hidden">
@@ -547,10 +559,12 @@ function CTASection() {
 
 // ---- MAIN HOME ----
 export default function Home() {
+  const reduced = useReducedMotion();
   const [warpActive, setWarpActive] = useState(false);
   const [, navigate] = useLocation();
 
   const handleEmbark = () => {
+    if (reduced) return navigate("/universo");
     setWarpActive(true);
   };
 
