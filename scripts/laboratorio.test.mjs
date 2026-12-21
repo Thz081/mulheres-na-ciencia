@@ -3,7 +3,7 @@ import test from "node:test";
 import { abrirSite } from "./site.mjs";
 
 test("contador aceita teclado e toque rápido, limpa efeitos e recomeça zerado", async t => {
-  const { page, origem } = await abrirSite(t, { hasTouch: true, viewport: { width: 360, height: 740 } });
+  const { page, origem } = await abrirSite(t, { hasTouch: true, viewport: { width: 320, height: 740 } });
   await page.goto(origem + "/laboratorio");
   const inicio = page.getByRole("button", { name: "Iniciar", exact: true });
   await inicio.tap();
@@ -20,7 +20,7 @@ test("contador aceita teclado e toque rápido, limpa efeitos e recomeça zerado"
 });
 
 test("as escolhas do jogo têm estado, retorno por linha e reinício", async t => {
-  const { page, origem } = await abrirSite(t, { hasTouch: true, viewport: { width: 360, height: 740 } });
+  const { page, origem } = await abrirSite(t, { hasTouch: true, viewport: { width: 320, height: 740 } });
   await page.goto(origem + "/laboratorio");
   await page.getByRole("button", { name: /Montagem do DNA/ }).tap();
   const linhas = page.getByRole("group", { name: /^Linha / });

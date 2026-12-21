@@ -5,7 +5,7 @@
 // 3. Calculadora de Órbita (Katherine Johnson) — física orbital
 // ============================================================
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { useReducedMotion } from '@/useReducedMotion';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Atom, Dna, Calculator, ChevronRight, RotateCcw, Check, X } from 'lucide-react';
@@ -43,10 +43,10 @@ function GeigerCounter() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display font-bold text-white text-xl">Contador Geiger</h3>
-          <p className="text-white/40 text-sm">Simulação visual de contagem de partículas</p>
+          <p className="text-white/70 text-sm">Simulação visual de contagem de partículas</p>
         </div>
         <button
           onClick={() => { setIsActive(!isActive); setCount(0); setParticles([]); }}
@@ -72,7 +72,7 @@ function GeigerCounter() {
       >
         {!isActive && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-white/30 text-sm font-mono">Clique em "Iniciar" para começar</p>
+            <p className="text-white/70 text-sm font-mono">Clique em "Iniciar" para começar</p>
           </div>
         )}
 
@@ -90,7 +90,7 @@ function GeigerCounter() {
             />
 
             {/* Instrução */}
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white/40 text-xs font-mono">
+            <div className="absolute top-4 left-4 right-4 text-center text-white/70 text-xs font-mono">
               Toque ou pressione Enter para contar
             </div>
 
@@ -131,7 +131,7 @@ function GeigerCounter() {
               <div className={`w-2 h-2 rounded-full ${count > 0 ? 'bg-[#00BFFF] animate-star-pulse' : 'bg-white/20'}`} />
               <output className="font-mono text-[#00BFFF] text-sm">{count} {count === 1 ? 'partícula detectada' : 'partículas detectadas'}</output>
             </div>
-            <div className="w-32 bg-white/10 rounded-full h-1.5">
+            <div className="w-16 sm:w-32 bg-white/10 rounded-full h-1.5">
               <motion.div
                 className="h-full rounded-full bg-[#00BFFF]"
                 animate={{ width: `${Math.min((count / THRESHOLD) * 100, 100)}%` }}
@@ -200,10 +200,10 @@ function DNAAssembly() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display font-bold text-white text-xl">Montagem do DNA</h3>
-          <p className="text-white/40 text-sm">Complete a hélice dupla como Rosalind Franklin</p>
+          <p className="text-white/70 text-sm">Complete a hélice dupla como Rosalind Franklin</p>
         </div>
         <button onClick={reset} className="cosmos-btn text-xs px-4 py-2 inline-flex items-center gap-2">
           <RotateCcw size={12} /> Reiniciar
@@ -212,11 +212,11 @@ function DNAAssembly() {
 
       <div className="rounded-2xl p-2 sm:p-6" style={{ background: 'rgba(168,85,247,0.05)', border: '1px solid rgba(168,85,247,0.2)' }}>
         {/* Regra de pareamento */}
-        <div className="flex justify-center gap-4 mb-6">
+        <div className="flex flex-wrap justify-center gap-3 mb-6">
           {Object.entries(DNA_PAIRS).map(([base, pair]) => (
             <div key={base} className="text-center">
               <span className="font-mono font-bold" style={{ color: DNA_COLORS[base] }}>{base}</span>
-              <span className="text-white/30 mx-1">→</span>
+              <span className="text-white/70 mx-1">→</span>
               <span className="font-mono font-bold" style={{ color: DNA_COLORS[pair] }}>{pair}</span>
             </div>
           ))}
@@ -259,7 +259,7 @@ function DNAAssembly() {
                         : 'rgba(255,255,255,0.05)',
                       color: answers[i] === option
                         ? errors[i] ? '#EF4444' : DNA_COLORS[option]
-                        : 'rgba(255,255,255,0.4)',
+                        : 'rgba(255,255,255,0.75)',
                       border: `1px solid ${answers[i] === option
                         ? errors[i] ? 'rgba(239,68,68,0.5)' : `${DNA_COLORS[option]}50`
                         : 'rgba(255,255,255,0.1)'}`,
@@ -387,7 +387,7 @@ export default function Laboratory() {
                 />
               </div>
               <p className="font-display font-bold text-white text-sm">{exp.title}</p>
-              <p className="text-white/40 text-xs mt-0.5">{exp.subtitle}</p>
+              <p className="text-white/70 text-xs mt-0.5">{exp.subtitle}</p>
             </button>
           ))}
         </div>
@@ -400,7 +400,7 @@ export default function Laboratory() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="cosmos-card rounded-2xl p-6"
+            className="cosmos-card rounded-2xl p-3 sm:p-6"
             style={{ borderColor: `${activeData.color}20` }}
           >
             <ActiveComponent />
