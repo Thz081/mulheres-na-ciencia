@@ -6,6 +6,7 @@
 // ============================================================
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useReducedMotion } from '@/useReducedMotion';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Atom, Dna, Calculator, ChevronRight, RotateCcw, Check, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
@@ -17,7 +18,7 @@ function GeigerCounter() {
   const [count, setCount] = useState(0);
   const [particles, setParticles] = useState<{ id: number; x: number; y: number; type: string }[]>([]);
   const [isActive, setIsActive] = useState(false);
-  const [beeps, setBeeps] = useState<number[]>([]);
+  const reduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
 
@@ -29,26 +30,23 @@ function GeigerCounter() {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
 
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = e.detail === 0 ? rect.width / 2 : e.clientX - rect.left;
+    const y = e.detail === 0 ? rect.height / 2 : e.clientY - rect.top;
     const types = ['α', 'β', 'γ'];
     const type = types[Math.floor(Math.random() * types.length)];
 
-    setParticles((prev) => [...prev.slice(-20), { id: nextId.current++, x, y, type }]);
-    setCount((c) => c + 1);
-    setBeeps((b) => [...b.slice(-5), Date.now()]);
-
-    setTimeout(() => {
-      setParticles((prev) => prev.filter((p) => p.id !== nextId.current - 1));
-    }, 1000);
-  }, [isActive]);
+    setCount(c => c + 1);
+    if (reduced) return;
+    const id = nextId.current++;
+    setParticles(prev => [...prev.slice(-19), { id, x, y, type }]);
+  }, [isActive, reduced]);
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-display font-bold text-white text-xl">Contador Geiger</h3>
-          <p className="text-white/40 text-sm">Detecte partículas radioativas como Marie Curie</p>
+          <p className="text-white/40 text-sm">Simulação visual de contagem de partículas</p>
         </div>
         <button
           onClick={() => { setIsActive(!isActive); setCount(0); setParticles([]); }}
@@ -61,7 +59,6 @@ function GeigerCounter() {
       {/* Canvas de detecção */}
       <div
         ref={containerRef}
-        onClick={handleClick}
         className="relative rounded-2xl overflow-hidden"
         style={{
           height: '280px',
@@ -81,6 +78,8 @@ function GeigerCounter() {
 
         {isActive && (
           <>
+            <button type="button" className="absolute inset-0 z-10 cursor-crosshair focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-300"
+              aria-label="Registrar detecção" onClick={handleClick} />
             {/* Grid de detecção */}
             <div
               className="absolute inset-0 opacity-10"
@@ -92,7 +91,7 @@ function GeigerCounter() {
 
             {/* Instrução */}
             <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white/40 text-xs font-mono">
-              Clique para detectar partículas
+              Toque ou pressione Enter para contar
             </div>
 
             {/* Partículas */}
@@ -100,6 +99,8 @@ function GeigerCounter() {
               {particles.map((p) => (
                 <motion.div
                   key={p.id}
+                  aria-hidden="true"
+                  onAnimationComplete={() => setParticles(prev => prev.filter(item => item.id !== p.id))}
                   initial={{ scale: 0, opacity: 1 }}
                   animate={{ scale: [0, 3, 0], opacity: [1, 0.8, 0] }}
                   exit={{ opacity: 0 }}
@@ -120,19 +121,6 @@ function GeigerCounter() {
               ))}
             </AnimatePresence>
 
-            {/* Beep visual */}
-            <AnimatePresence>
-              {beeps.slice(-1).map((b) => (
-                <motion.div
-                  key={b}
-                  initial={{ scale: 0, opacity: 0.8 }}
-                  animate={{ scale: 4, opacity: 0 }}
-                  exit={{}}
-                  transition={{ duration: 0.5 }}
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border border-[#00BFFF] pointer-events-none"
-                />
-              ))}
-            </AnimatePresence>
           </>
         )}
 
@@ -141,7 +129,7 @@ function GeigerCounter() {
           <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className={`w-2 h-2 rounded-full ${count > 0 ? 'bg-[#00BFFF] animate-star-pulse' : 'bg-white/20'}`} />
-              <span className="font-mono text-[#00BFFF] text-sm">{count} partículas detectadas</span>
+              <output className="font-mono text-[#00BFFF] text-sm">{count} {count === 1 ? 'partícula detectada' : 'partículas detectadas'}</output>
             </div>
             <div className="w-32 bg-white/10 rounded-full h-1.5">
               <motion.div
@@ -163,10 +151,10 @@ function GeigerCounter() {
             style={{ background: 'rgba(0,191,255,0.1)', border: '1px solid rgba(0,191,255,0.3)' }}
           >
             <div className="text-2xl mb-2">⚗️</div>
-            <p className="text-[#00BFFF] font-display font-bold mb-1">Rádio Detectado!</p>
+            <p className="text-[#00BFFF] font-display font-bold mb-1">Meta de 20 detecções alcançada!</p>
             <p className="text-white/60 text-sm">
-              Você detectou {count} partículas — assim Marie Curie descobriu a radioatividade em 1898.
-              Ela fez isso processando 1 tonelada de pechblenda por 4 anos.
+              Cada interação representa uma detecção simulada. Marie e Pierre Curie estudaram a radiação descoberta por Henri Becquerel.
+              <a className="block underline mt-2" href="/cientistas/marie-curie">Conheça a trajetória de Marie Curie</a>
             </p>
           </motion.div>
         )}

@@ -48,7 +48,7 @@ export const scientists: Scientist[] = [
       'Com Pierre Curie, trabalhou num galpão sem aquecimento por 4 anos, processando toneladas de pechblenda com as mãos nuas — sem saber que a radioatividade que ela estava descobrindo a mataria décadas depois. Seu caderno de laboratório ainda é tão radioativo que fica em caixa de chumbo.',
     ],
     experiments: [
-      { title: 'Contador Geiger', description: 'Detecte partículas radioativas como Marie Curie', type: 'interactive' },
+      { title: 'Contador Geiger', description: 'Explore uma simulação de contagem de partículas', type: 'interactive' },
       { title: 'Separação do Rádio', description: 'Simule o processo de extração do Rádio da pechblenda', type: 'game' },
     ],
     genderBarriers: [
