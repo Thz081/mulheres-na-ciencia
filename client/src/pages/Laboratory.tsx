@@ -10,8 +10,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Atom, Dna, Calculator, ChevronRight, RotateCcw, Check, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import CurieLab from '@/components/laboratory/CurieLab';
-import DNAPuzzle from '@/components/laboratory/DNAPuzzle';
 import OrbitCalculator from '@/components/laboratory/OrbitCalculator';
 
 // ---- EXPERIMENTO 1: CONTADOR GEIGER ----
