@@ -158,8 +158,8 @@ export default function OrbitCalculator() {
           exit={{ opacity: 0 }}
           className="p-4 rounded-lg bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-400 text-center"
         >
-          <div className="text-2xl mb-2">🛰️</div>
-          <p className="text-amber-300 font-bold">Desafio concluído!</p>
+          <div aria-hidden="true" className="text-2xl mb-2">🛰️</div>
+          <p role="status" className="text-amber-300 font-bold">Desafio concluído!</p>
           <p className="text-amber-400 text-sm">O ângulo muda a posição, mas a velocidade se mantém para a mesma altitude.</p>
         </motion.div>
       )}

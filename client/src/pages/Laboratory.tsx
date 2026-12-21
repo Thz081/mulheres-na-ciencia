@@ -370,6 +370,7 @@ export default function Laboratory() {
             <button
               key={exp.id}
               onClick={() => setActiveExp(exp.id)}
+              aria-pressed={activeExp === exp.id}
               className="p-4 rounded-xl text-left transition-all"
               style={{
                 background: activeExp === exp.id ? `${exp.color}10` : 'rgba(255,255,255,0.03)',

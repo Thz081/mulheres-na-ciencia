@@ -171,7 +171,7 @@ export const scientists: Scientist[] = [
       'Sua precisão matemática era lendária. Quando a NASA começou a usar computadores IBM, John Glenn se recusou a embarcar no foguete até que Katherine verificasse manualmente os cálculos da máquina. "Se a garota diz que os números estão certos, estou pronto para ir."',
     ],
     experiments: [
-      { title: 'Calculadora de Órbita', description: 'Calcule trajetórias orbitais como Katherine Johnson', type: 'interactive' },
+      { title: 'Calculadora de Órbita', description: 'Explore a relação entre altitude, velocidade e período orbital', type: 'interactive' },
       { title: 'Trajetória Apollo 11', description: 'Simule a rota da missão à Lua', type: 'visualization' },
     ],
     genderBarriers: [
