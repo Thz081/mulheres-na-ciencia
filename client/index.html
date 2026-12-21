@@ -36,62 +36,47 @@
   </head>
   <body>
     <!-- Loading screen -->
-    <div id="loading-screen" style="position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-center; z-index: 9999; opacity: 1; transition: opacity 0.5s ease-out;">
-      <style>
-        @keyframes atom-orbit {
-          0% { transform: rotateZ(0deg); }
-          100% { transform: rotateZ(360deg); }
-        }
-        @keyframes atom-pulse {
-          0%, 100% { r: 8; }
-          50% { r: 12; }
-        }
-        .atom-container {
-          animation: atom-orbit 3s linear infinite;
-        }
-        .atom-electron {
-          animation: atom-pulse 1.5s ease-in-out infinite;
-        }
-      </style>
-      <svg width="100" height="100" viewBox="0 0 100 100" style="filter: drop-shadow(0 0 20px rgba(0, 191, 255, 0.5));">
-        <!-- Núcleo -->
-        <circle cx="50" cy="50" r="6" fill="#F59E0B" />
-        <!-- Órbita 1 -->
-        <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(0, 191, 255, 0.3)" stroke-width="1" />
-        <!-- Órbita 2 -->
-        <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(0, 191, 255, 0.2)" stroke-width="1" />
-        <!-- Elétron 1 -->
-        <g class="atom-container" style="transform-origin: 50px 50px;">
-          <circle class="atom-electron" cx="75" cy="50" r="8" fill="#00BFFF" />
-        </g>
-        <!-- Elétron 2 -->
-        <g class="atom-container" style="transform-origin: 50px 50px; animation-delay: -1s;">
-          <circle class="atom-electron" cx="35" cy="70" r="8" fill="#A855F7" />
-        </g>
-        <!-- Elétron 3 -->
-        <g class="atom-container" style="transform-origin: 50px 50px; animation-delay: -2s;">
-          <circle class="atom-electron" cx="35" cy="30" r="8" fill="#F59E0B" />
-        </g>
-      </svg>
-      <p style="position: absolute; bottom: 40px; color: #00BFFF; font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Carregando universo...</p>
+    <div id="root">
+      <div id="loading-screen" role="status" style="position: fixed; inset: 0; background: #000; display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 1; transition: opacity 0.5s ease-out;">
+        <style>
+          @keyframes atom-orbit {
+            0% { transform: rotateZ(0deg); }
+            100% { transform: rotateZ(360deg); }
+          }
+          @keyframes atom-pulse {
+            0%, 100% { r: 8; }
+            50% { r: 12; }
+          }
+          .atom-container {
+            animation: atom-orbit 3s linear infinite;
+          }
+          .atom-electron {
+            animation: atom-pulse 1.5s ease-in-out infinite;
+          }
+        </style>
+        <svg width="100" height="100" viewBox="0 0 100 100" style="filter: drop-shadow(0 0 20px rgba(0, 191, 255, 0.5));">
+          <!-- Núcleo -->
+          <circle cx="50" cy="50" r="6" fill="#F59E0B" />
+          <!-- Órbita 1 -->
+          <circle cx="50" cy="50" r="25" fill="none" stroke="rgba(0, 191, 255, 0.3)" stroke-width="1" />
+          <!-- Órbita 2 -->
+          <circle cx="50" cy="50" r="35" fill="none" stroke="rgba(0, 191, 255, 0.2)" stroke-width="1" />
+          <!-- Elétron 1 -->
+          <g class="atom-container" style="transform-origin: 50px 50px;">
+            <circle class="atom-electron" cx="75" cy="50" r="8" fill="#00BFFF" />
+          </g>
+          <!-- Elétron 2 -->
+          <g class="atom-container" style="transform-origin: 50px 50px; animation-delay: -1s;">
+            <circle class="atom-electron" cx="35" cy="70" r="8" fill="#A855F7" />
+          </g>
+          <!-- Elétron 3 -->
+          <g class="atom-container" style="transform-origin: 50px 50px; animation-delay: -2s;">
+            <circle class="atom-electron" cx="35" cy="30" r="8" fill="#F59E0B" />
+          </g>
+        </svg>
+        <p style="position: absolute; bottom: 40px; color: #00BFFF; font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;">Carregando site…</p>
+      </div>
     </div>
-    
-    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Hide loading screen when app is mounted
-      window.addEventListener('load', () => {
-        const loadingScreen = document.getElementById('loading-screen');
-        if (loadingScreen) {
-          setTimeout(() => {
-            loadingScreen.style.opacity = '0';
-            setTimeout(() => {
-              loadingScreen.style.display = 'none';
-            }, 500);
-          }, 500);
-        }
-      });
-    </script>
-
   </body>
 </html>

@@ -37,3 +37,9 @@ pnpm start
 Os testes em `scripts/*.test.mjs` servem o build pelo Vite Preview em uma porta local e bloqueiam requisições externas. Depois de qualquer alteração no site, gere o build novamente antes de testar. Para reproduzir o Linux da CI, acrescente `--with-deps` à instalação do Chromium.
 
 As jornadas cobrem toque e teclado no contador e no jogo de letras em telas de 320 px, teclado e foco no menu móvel, quiz, biografias, desafio orbital, mapa com movimento reduzido, retorno de links inválidos e atalhos do rodapé. A verificação dos links de referência confere o HTML local. A disponibilidade dos sites externos e a experiência com leitores de tela precisam de validação à parte.
+
+## Carregamento por rota
+
+A aplicação busca o código de cada seção quando a pessoa abre a rota. O mapa usa a lista de cientistas quando o navegador não oferece WebGL 2 ou a pessoa prefere movimento reduzido. O quiz não precisa do motor 3D.
+
+Para medir a entrada direta em `/quiz`, execute `pnpm build` e depois `node --test scripts/carregamento.test.mjs`. A medição soma o tamanho descomprimido dos arquivos JavaScript locais no Chromium. No build da [issue #18](https://github.com/Thz081/mulheres-na-ciencia/issues/18), o total passou de 1.690.138 para 482.645 bytes. O teste sinaliza regressões acima do limite de 800 kB. O tempo de abertura varia conforme aparelho e rede.

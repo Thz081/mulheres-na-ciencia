@@ -3,21 +3,22 @@
 // Design: Cosmos Noir — Descoberta Luminosa
 // ============================================================
 
+import { lazy, Suspense } from "react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import Home from "./pages/Home";
-import Universe from "./pages/Universe";
-import Scientists from "./pages/Scientists";
-import ScientistDetail from "./pages/ScientistDetail";
-import Timeline from "./pages/Timeline";
-import GenderScience from "./pages/GenderScience";
-import Laboratory from "./pages/Laboratory";
-import Quiz from "./pages/Quiz";
+const NotFound = lazy(() => import("./pages/NotFound"));
+const Home = lazy(() => import("./pages/Home"));
+const Universe = lazy(() => import("./pages/Universe"));
+const Scientists = lazy(() => import("./pages/Scientists"));
+const ScientistDetail = lazy(() => import("./pages/ScientistDetail"));
+const Timeline = lazy(() => import("./pages/Timeline"));
+const GenderScience = lazy(() => import("./pages/GenderScience"));
+const Laboratory = lazy(() => import("./pages/Laboratory"));
+const Quiz = lazy(() => import("./pages/Quiz"));
 
 function Router() {
   return (
@@ -43,7 +44,9 @@ function App() {
         <TooltipProvider>
           <Toaster />
           <MotionConfig reducedMotion="user">
-            <Router />
+            <Suspense fallback={<p role="status" className="min-h-screen bg-black text-white p-8">Carregando página…</p>}>
+              <Router />
+            </Suspense>
           </MotionConfig>
         </TooltipProvider>
       </ThemeProvider>
