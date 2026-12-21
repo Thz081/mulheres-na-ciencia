@@ -1,3 +1,4 @@
+import Footer from "@/components/layout/Footer";
 import { useReducedMotion } from "@/useReducedMotion";
 // ============================================================
 // HOMEPAGE: Experiência épica de viagem espacial
@@ -588,6 +589,7 @@ export default function Home() {
       <ScientistsCarousel />
       <NumbersSection />
       <CTASection />
+      <Footer />
     </div>
   );
 }

@@ -34,7 +34,7 @@ export default function Footer() {
               <div className="w-2 h-2 rounded-full bg-[#00BFFF] animate-star-pulse" />
               <span className="font-display font-bold text-white">Mulheres na Ciência</span>
             </div>
-            <p className="text-white/40 text-sm leading-relaxed">
+            <p className="text-white/70 text-sm leading-relaxed">
               Uma jornada pelo universo das mulheres que mudaram tudo — antes de GPS, antes de DNA, antes de tudo.
             </p>
           </div>
@@ -50,10 +50,11 @@ export default function Footer() {
                 { href: '/cientistas', label: 'Todas as Cientistas' },
                 { href: '/laboratorio', label: 'Laboratório' },
                 { href: '/linha-do-tempo', label: 'Linha do Tempo' },
+                { href: "/genero-e-ciencia", label: "Gênero e Ciência" },
                 { href: '/quiz', label: 'Quiz' },
               ].map((link) => (
                 <Link key={link.href} href={link.href}>
-                  <span className="text-white/40 hover:text-white text-sm transition-colors cursor-pointer">
+                  <span className="text-white/70 hover:text-white text-sm transition-colors cursor-pointer">
                     {link.label}
                   </span>
                 </Link>
@@ -79,7 +80,7 @@ export default function Footer() {
                       className="w-1.5 h-1.5 rounded-full flex-shrink-0"
                       style={{ backgroundColor: link.color, boxShadow: `0 0 6px ${link.color}` }}
                     />
-                    <span className="text-white/40 group-hover:text-white text-sm transition-colors">
+                    <span className="text-white/70 group-hover:text-white text-sm transition-colors">
                       {link.label}
                     </span>
                   </div>
@@ -91,19 +92,19 @@ export default function Footer() {
 
         {/* Bottom */}
         <div className="border-t border-white/5 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-white/20 text-xs font-mono">
+          <p className="text-white/60 text-xs font-mono">
             © 2024 Mulheres na Ciência — Feito com{' '}
             <Heart size={10} className="inline text-red-500" />{' '}
             para a ciência e para a história
           </p>
           <div className="flex items-center gap-4">
             <a
-              href="https://github.com"
+              href="https://github.com/Thz081/mulheres-na-ciencia"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white/20 hover:text-white transition-colors"
+              className="inline-flex items-center gap-2 py-3 text-sky-200 underline hover:text-white"
             >
-              <Github size={16} />
+              <Github size={16} aria-hidden /> Código no GitHub
             </a>
           </div>
         </div>

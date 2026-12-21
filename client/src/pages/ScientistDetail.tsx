@@ -1,3 +1,4 @@
+import NotFound from "./NotFound";
 import { useReducedMotion } from "@/useReducedMotion";
 // ============================================================
 // CIENTISTA INDIVIDUAL: Página imersiva com 7 seções
@@ -716,18 +717,7 @@ export default function ScientistDetail() {
     }
   }, [isMarie, reduced]);
 
-  if (!scientist) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-white/40 font-mono mb-4">Cientista não encontrada</p>
-          <a href="/cientistas">
-            <button className="cosmos-btn text-xs">Ver todas</button>
-          </a>
-        </div>
-      </div>
-    );
-  }
+  if (!scientist) return <NotFound profile />;
 
   return (
     <div className="min-h-screen bg-black">
