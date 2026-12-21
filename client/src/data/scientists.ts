@@ -38,7 +38,7 @@ export const scientists: Scientist[] = [
     nationality: 'Polonesa-Francesa',
     field: 'Física e Química',
     fieldCategory: 'Física',
-    tagline: 'Ela processou 1 tonelada de pechblenda para isolar 0,1g de Rádio. Duas vezes Nobel. Ninguém mais fez isso.',
+    tagline: 'Da pesquisa sobre radiação ao isolamento do rádio, recebeu o Nobel de Física e o de Química.',
     mainDiscovery: 'Marie Curie descobriu os elementos Polônio e Rádio, cunhou o termo "radioatividade" e foi a primeira pessoa a ganhar dois Prêmios Nobel em ciências diferentes. Seu trabalho fundou a física nuclear moderna e salvou milhões de vidas com aplicações médicas.',
     bio: [
       'Maria Skłodowska nasceu em Varsóvia, Polônia, em 1867, numa época em que mulheres não podiam frequentar universidades no país. Ela estudou secretamente na "Universidade Flutuante" — aulas clandestinas que se moviam de apartamento em apartamento para escapar da repressão czarista.',
@@ -57,7 +57,7 @@ export const scientists: Scientist[] = [
       'Seu segundo Nobel (1911) foi acompanhado de tentativas de impedi-la de ir à cerimônia',
     ],
     awards: [
-      { name: 'Nobel de Física', year: 1903, description: 'Pela descoberta da radioatividade, junto com Pierre Curie e Henri Becquerel' },
+      { name: 'Nobel de Física', year: 1903, description: 'Marie e Pierre Curie foram reconhecidos pelas pesquisas sobre a radiação descoberta por Henri Becquerel, que recebeu a outra metade do prêmio.' },
       { name: 'Nobel de Química', year: 1911, description: 'Pela descoberta dos elementos Polônio e Rádio' },
       { name: 'Medalha Davy', year: 1903, description: 'Pela descoberta do Rádio' },
     ],
@@ -99,7 +99,7 @@ export const scientists: Scientist[] = [
     ],
     awards: [
       { name: 'Reconhecimento Póstumo pelo DNA', year: 1968, description: 'Watson reconhece sua contribuição em "A Dupla Hélice"' },
-      { name: 'Prêmio Rosalind Franklin (NASA)', year: 2021, description: 'O rover Mars 2020 foi renomeado em sua homenagem' },
+      { name: 'Rover Rosalind Franklin (ESA)', year: 2019, description: 'A Agência Espacial Europeia deu seu nome ao rover da missão ExoMars. O rover da missão Mars 2020 da NASA se chama Perseverance.' },
     ],
     legacy: 'A estrutura do DNA descoberta com a Photo 51 de Franklin é a base de toda a biotecnologia moderna: vacinas de mRNA, terapia genética, diagnósticos moleculares, medicina personalizada. Sem sua imagem, Watson e Crick não teriam chegado ao modelo correto.',
     funFact: 'A Photo 51 foi tirada por Franklin e seu estudante Raymond Gosling após 100 horas de exposição a raios-X. A imagem era tão nítida que Watson, ao vê-la, ficou "de queixo caído" — suas próprias palavras. Ele imediatamente soube que era a prova da hélice dupla.',
@@ -138,7 +138,7 @@ export const scientists: Scientist[] = [
     ],
     awards: [
       { name: 'Linguagem Ada (DoD)', year: 1980, description: 'O Departamento de Defesa dos EUA nomeou uma linguagem de programação em sua homenagem' },
-      { name: 'Dia Ada Lovelace', year: 2009, description: 'Segundo terça-feira de outubro — celebração de mulheres em STEM' },
+      { name: 'Dia Ada Lovelace', year: 2009, description: 'Segunda terça-feira de outubro — celebração de mulheres em STEM' },
     ],
     legacy: 'Ada Lovelace é a mãe da programação. A linguagem Ada, usada em sistemas críticos como aviação e defesa, foi nomeada em sua homenagem. Seu insight de que computadores poderiam ir além de cálculos é a base de toda a inteligência artificial moderna.',
     funFact: 'Ada Lovelace era viciada em apostas em corridas de cavalos. Ela tentou criar um sistema matemático para prever resultados — e perdeu muito dinheiro. Ironicamente, a primeira programadora da história tentou "hackear" as apostas com algoritmos.',
