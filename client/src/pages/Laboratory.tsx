@@ -5,13 +5,12 @@
 // 3. Calculadora de Órbita (Katherine Johnson) — física orbital
 // ============================================================
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
+import { useReducedMotion } from '@/useReducedMotion';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Atom, Dna, Calculator, ChevronRight, RotateCcw, Check, X } from 'lucide-react';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
-import CurieLab from '@/components/laboratory/CurieLab';
-import DNAPuzzle from '@/components/laboratory/DNAPuzzle';
 import OrbitCalculator from '@/components/laboratory/OrbitCalculator';
 
 // ---- EXPERIMENTO 1: CONTADOR GEIGER ----
@@ -19,7 +18,7 @@ function GeigerCounter() {
   const [count, setCount] = useState(0);
   const [particles, setParticles] = useState<{ id: number; x: number; y: number; type: string }[]>([]);
   const [isActive, setIsActive] = useState(false);
-  const [beeps, setBeeps] = useState<number[]>([]);
+  const reduced = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
   const nextId = useRef(0);
 
@@ -31,26 +30,23 @@ function GeigerCounter() {
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
 
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = e.detail === 0 ? rect.width / 2 : e.clientX - rect.left;
+    const y = e.detail === 0 ? rect.height / 2 : e.clientY - rect.top;
     const types = ['α', 'β', 'γ'];
     const type = types[Math.floor(Math.random() * types.length)];
 
-    setParticles((prev) => [...prev.slice(-20), { id: nextId.current++, x, y, type }]);
-    setCount((c) => c + 1);
-    setBeeps((b) => [...b.slice(-5), Date.now()]);
-
-    setTimeout(() => {
-      setParticles((prev) => prev.filter((p) => p.id !== nextId.current - 1));
-    }, 1000);
-  }, [isActive]);
+    setCount(c => c + 1);
+    if (reduced) return;
+    const id = nextId.current++;
+    setParticles(prev => [...prev.slice(-19), { id, x, y, type }]);
+  }, [isActive, reduced]);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display font-bold text-white text-xl">Contador Geiger</h3>
-          <p className="text-white/40 text-sm">Detecte partículas radioativas como Marie Curie</p>
+          <p className="text-white/70 text-sm">Simulação visual de contagem de partículas</p>
         </div>
         <button
           onClick={() => { setIsActive(!isActive); setCount(0); setParticles([]); }}
@@ -63,7 +59,6 @@ function GeigerCounter() {
       {/* Canvas de detecção */}
       <div
         ref={containerRef}
-        onClick={handleClick}
         className="relative rounded-2xl overflow-hidden"
         style={{
           height: '280px',
@@ -77,12 +72,14 @@ function GeigerCounter() {
       >
         {!isActive && (
           <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-white/30 text-sm font-mono">Clique em "Iniciar" para começar</p>
+            <p className="text-white/70 text-sm font-mono">Clique em "Iniciar" para começar</p>
           </div>
         )}
 
         {isActive && (
           <>
+            <button type="button" className="absolute inset-0 z-10 cursor-crosshair focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-sky-300"
+              aria-label="Registrar detecção" onClick={handleClick} />
             {/* Grid de detecção */}
             <div
               className="absolute inset-0 opacity-10"
@@ -93,8 +90,8 @@ function GeigerCounter() {
             />
 
             {/* Instrução */}
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 text-white/40 text-xs font-mono">
-              Clique para detectar partículas
+            <div className="absolute top-4 left-4 right-4 text-center text-white/70 text-xs font-mono">
+              Toque ou pressione Enter para contar
             </div>
 
             {/* Partículas */}
@@ -102,6 +99,8 @@ function GeigerCounter() {
               {particles.map((p) => (
                 <motion.div
                   key={p.id}
+                  aria-hidden="true"
+                  onAnimationComplete={() => setParticles(prev => prev.filter(item => item.id !== p.id))}
                   initial={{ scale: 0, opacity: 1 }}
                   animate={{ scale: [0, 3, 0], opacity: [1, 0.8, 0] }}
                   exit={{ opacity: 0 }}
@@ -122,19 +121,6 @@ function GeigerCounter() {
               ))}
             </AnimatePresence>
 
-            {/* Beep visual */}
-            <AnimatePresence>
-              {beeps.slice(-1).map((b) => (
-                <motion.div
-                  key={b}
-                  initial={{ scale: 0, opacity: 0.8 }}
-                  animate={{ scale: 4, opacity: 0 }}
-                  exit={{}}
-                  transition={{ duration: 0.5 }}
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border border-[#00BFFF] pointer-events-none"
-                />
-              ))}
-            </AnimatePresence>
           </>
         )}
 
@@ -143,9 +129,9 @@ function GeigerCounter() {
           <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className={`w-2 h-2 rounded-full ${count > 0 ? 'bg-[#00BFFF] animate-star-pulse' : 'bg-white/20'}`} />
-              <span className="font-mono text-[#00BFFF] text-sm">{count} partículas detectadas</span>
+              <output className="font-mono text-[#00BFFF] text-sm">{count} {count === 1 ? 'partícula detectada' : 'partículas detectadas'}</output>
             </div>
-            <div className="w-32 bg-white/10 rounded-full h-1.5">
+            <div className="w-16 sm:w-32 bg-white/10 rounded-full h-1.5">
               <motion.div
                 className="h-full rounded-full bg-[#00BFFF]"
                 animate={{ width: `${Math.min((count / THRESHOLD) * 100, 100)}%` }}
@@ -165,10 +151,10 @@ function GeigerCounter() {
             style={{ background: 'rgba(0,191,255,0.1)', border: '1px solid rgba(0,191,255,0.3)' }}
           >
             <div className="text-2xl mb-2">⚗️</div>
-            <p className="text-[#00BFFF] font-display font-bold mb-1">Rádio Detectado!</p>
+            <p className="text-[#00BFFF] font-display font-bold mb-1">Meta de 20 detecções alcançada!</p>
             <p className="text-white/60 text-sm">
-              Você detectou {count} partículas — assim Marie Curie descobriu a radioatividade em 1898.
-              Ela fez isso processando 1 tonelada de pechblenda por 4 anos.
+              Cada interação representa uma detecção simulada. Marie e Pierre Curie estudaram a radiação descoberta por Henri Becquerel.
+              <a className="block underline mt-2" href="/cientistas/marie-curie">Conheça a trajetória de Marie Curie</a>
             </p>
           </motion.div>
         )}
@@ -185,9 +171,10 @@ const DNA_COLORS: Record<string, string> = {
 
 function DNAAssembly() {
   const sequence = ['A', 'T', 'G', 'C', 'A', 'G', 'T', 'C'];
-  const [answers, setAnswers] = useState<(string | null)[]>(Array(8).fill(null));
+  const [answers, setAnswers] = useState<(string | null)[]>(Array(sequence.length).fill(null));
+  const [feedback, setFeedback] = useState('');
   const [completed, setCompleted] = useState(false);
-  const [errors, setErrors] = useState<boolean[]>(Array(8).fill(false));
+  const [errors, setErrors] = useState<boolean[]>(Array(sequence.length).fill(false));
 
   const handleSelect = (index: number, base: string) => {
     const correct = DNA_PAIRS[sequence[index]];
@@ -195,6 +182,7 @@ function DNAAssembly() {
     const newErrors = [...errors];
     newAnswers[index] = base;
     newErrors[index] = base !== correct;
+    setFeedback(`Linha ${index + 1}. ${newErrors[index] ? 'Tente de novo.' : 'Correto!'}`);
     setAnswers(newAnswers);
     setErrors(newErrors);
 
@@ -204,39 +192,43 @@ function DNAAssembly() {
   };
 
   const reset = () => {
-    setAnswers(Array(8).fill(null));
-    setErrors(Array(8).fill(false));
+    setAnswers(Array(sequence.length).fill(null));
+    setErrors(Array(sequence.length).fill(false));
+    setFeedback("");
     setCompleted(false);
   };
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-display font-bold text-white text-xl">Montagem do DNA</h3>
-          <p className="text-white/40 text-sm">Complete a hélice dupla como Rosalind Franklin</p>
+          <p className="text-white/70 text-sm">Complete a hélice dupla como Rosalind Franklin</p>
         </div>
         <button onClick={reset} className="cosmos-btn text-xs px-4 py-2 inline-flex items-center gap-2">
           <RotateCcw size={12} /> Reiniciar
         </button>
       </div>
 
-      <div className="rounded-2xl p-6" style={{ background: 'rgba(168,85,247,0.05)', border: '1px solid rgba(168,85,247,0.2)' }}>
+      <div className="rounded-2xl p-2 sm:p-6" style={{ background: 'rgba(168,85,247,0.05)', border: '1px solid rgba(168,85,247,0.2)' }}>
         {/* Regra de pareamento */}
-        <div className="flex justify-center gap-4 mb-6">
+        <div className="flex flex-wrap justify-center gap-3 mb-6">
           {Object.entries(DNA_PAIRS).map(([base, pair]) => (
             <div key={base} className="text-center">
               <span className="font-mono font-bold" style={{ color: DNA_COLORS[base] }}>{base}</span>
-              <span className="text-white/30 mx-1">→</span>
+              <span className="text-white/70 mx-1">→</span>
               <span className="font-mono font-bold" style={{ color: DNA_COLORS[pair] }}>{pair}</span>
             </div>
           ))}
         </div>
 
+        <p role="status" className="mb-3 text-sm text-white">
+          {completed ? 'Atividade concluída!' : feedback}
+        </p>
         {/* Sequência */}
         <div className="flex flex-col gap-3">
           {sequence.map((base, i) => (
-            <div key={i} className="flex items-center gap-4">
+            <div key={i} role="group" aria-label={`Linha ${i + 1}, ${base}`} className="flex flex-wrap items-center gap-1 sm:gap-4">
               {/* Base original */}
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-bold text-lg flex-shrink-0"
@@ -253,20 +245,21 @@ function DNAAssembly() {
               </div>
 
               {/* Opções */}
-              <div className="flex gap-2 flex-shrink-0">
+              <div className="flex gap-1 flex-shrink-0">
                 {['A', 'T', 'G', 'C'].map((option) => (
                   <button
                     key={option}
+                    aria-pressed={answers[i] === option}
                     onClick={() => handleSelect(i, option)}
                     disabled={completed}
-                    className="w-9 h-9 rounded-lg font-mono font-bold text-sm transition-all"
+                    className="w-10 h-11 rounded-lg font-mono font-bold text-sm transition-all"
                     style={{
                       backgroundColor: answers[i] === option
                         ? errors[i] ? 'rgba(239,68,68,0.3)' : `${DNA_COLORS[option]}30`
                         : 'rgba(255,255,255,0.05)',
                       color: answers[i] === option
                         ? errors[i] ? '#EF4444' : DNA_COLORS[option]
-                        : 'rgba(255,255,255,0.4)',
+                        : 'rgba(255,255,255,0.75)',
                       border: `1px solid ${answers[i] === option
                         ? errors[i] ? 'rgba(239,68,68,0.5)' : `${DNA_COLORS[option]}50`
                         : 'rgba(255,255,255,0.1)'}`,
@@ -301,8 +294,7 @@ function DNAAssembly() {
             <div className="text-2xl mb-2">🧬</div>
             <p className="text-[#A855F7] font-display font-bold mb-1">Hélice Dupla Completa!</p>
             <p className="text-white/60 text-sm">
-              Você montou o DNA! Rosalind Franklin descobriu essa estrutura em 1952 com a Photo 51 —
-              a imagem de raios-X mais importante da história da biologia.
+              <a className="underline" href="/cientistas/rosalind-franklin">Conheça a pesquisa de Rosalind Franklin</a>
             </p>
           </motion.div>
         )}
@@ -395,7 +387,7 @@ export default function Laboratory() {
                 />
               </div>
               <p className="font-display font-bold text-white text-sm">{exp.title}</p>
-              <p className="text-white/40 text-xs mt-0.5">{exp.subtitle}</p>
+              <p className="text-white/70 text-xs mt-0.5">{exp.subtitle}</p>
             </button>
           ))}
         </div>
@@ -408,7 +400,7 @@ export default function Laboratory() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="cosmos-card rounded-2xl p-6"
+            className="cosmos-card rounded-2xl p-3 sm:p-6"
             style={{ borderColor: `${activeData.color}20` }}
           >
             <ActiveComponent />

@@ -36,4 +36,4 @@ pnpm start
 
 Os testes em `scripts/*.test.mjs` servem o build pelo Vite Preview em uma porta local e bloqueiam requisições externas. Depois de qualquer alteração no site, gere o build novamente antes de testar. Para reproduzir o Linux da CI, acrescente `--with-deps` à instalação do Chromium.
 
-As jornadas cobrem teclado e foco no menu móvel, quiz, biografias, desafio orbital, mapa com movimento reduzido, retorno de links inválidos e atalhos do rodapé. A verificação dos links de referência confere o HTML local. A disponibilidade dos sites externos e a experiência com leitores de tela precisam de validação à parte.
+As jornadas cobrem toque e teclado no contador e no jogo de letras em telas de 320 px, teclado e foco no menu móvel, quiz, biografias, desafio orbital, mapa com movimento reduzido, retorno de links inválidos e atalhos do rodapé. A verificação dos links de referência confere o HTML local. A disponibilidade dos sites externos e a experiência com leitores de tela precisam de validação à parte.
