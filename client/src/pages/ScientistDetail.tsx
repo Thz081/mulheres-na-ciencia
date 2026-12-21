@@ -1,3 +1,4 @@
+import { useReducedMotion } from "@/useReducedMotion";
 // ============================================================
 // CIENTISTA INDIVIDUAL: Página imersiva com 7 seções
 // Comportamento especial para Marie Curie (modo laboratório noturno)
@@ -16,6 +17,7 @@ import NobelBadge from '@/components/marie-curie/NobelBadge';
 
 // ---- HERO SECTION ----
 function ScientistHero({ scientist }: { scientist: ReturnType<typeof getScientistBySlug> }) {
+  const reduced = useReducedMotion();
   if (!scientist) return null;
   const isMarie = scientist.slug === 'marie-curie';
 
@@ -52,7 +54,7 @@ function ScientistHero({ scientist }: { scientist: ReturnType<typeof getScientis
             }}
             transition={{
               duration: Math.random() * 8 + 4,
-              repeat: Infinity,
+              repeat: reduced ? 0 : Infinity,
               delay: Math.random() * 6,
             }}
           />
@@ -474,6 +476,7 @@ function LegacySection({ scientist }: { scientist: ReturnType<typeof getScientis
 
 // ---- SECRET SECTION ----
 function SecretSection({ scientist }: { scientist: ReturnType<typeof getScientistBySlug> }) {
+  const reduced = useReducedMotion();
   if (!scientist) return null;
   const [unlocked, setUnlocked] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -497,7 +500,7 @@ function SecretSection({ scientist }: { scientist: ReturnType<typeof getScientis
               >
                 <motion.div
                   animate={{ rotate: [0, -5, 5, 0] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+                  transition={{ duration: 2, repeat: reduced ? 0 : Infinity, ease: 'easeInOut' }}
                   className="text-5xl mb-4"
                 >
                   🔒
@@ -550,6 +553,7 @@ function SecretSection({ scientist }: { scientist: ReturnType<typeof getScientis
 
 // ---- VISUALIZAÇÕES ANIMADAS ----
 function AtomVisualization({ color }: { color: string }) {
+  const reduced = useReducedMotion();
   return (
     <div className="relative w-64 h-64 flex items-center justify-center">
       {/* Núcleo */}
@@ -579,7 +583,7 @@ function AtomVisualization({ color }: { color: string }) {
               marginLeft: '-8px',
             }}
             animate={{ rotate: [0, 360] }}
-            transition={{ duration: 3 + i, repeat: Infinity, ease: 'linear' }}
+            transition={{ duration: 3 + i, repeat: reduced ? 0 : Infinity, ease: 'linear' }}
           />
         </div>
       ))}
@@ -605,6 +609,7 @@ function DNAVisualization({ color }: { color: string }) {
 }
 
 function OrbitVisualization({ color }: { color: string }) {
+  const reduced = useReducedMotion();
   return (
     <div className="relative w-64 h-64 flex items-center justify-center">
       {/* Terra */}
@@ -622,7 +627,7 @@ function OrbitVisualization({ color }: { color: string }) {
         className="absolute"
         style={{ width: '56px', height: '56px' }}
         animate={{ rotate: [0, 360] }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 8, repeat: reduced ? 0 : Infinity, ease: 'linear' }}
       >
         <div
           className="absolute w-4 h-4 rounded-full"
@@ -640,13 +645,14 @@ function OrbitVisualization({ color }: { color: string }) {
         className="absolute w-56 h-56 rounded-full border-2 border-dashed"
         style={{ borderColor: color + '40' }}
         animate={{ rotate: [0, 360] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+        transition={{ duration: 20, repeat: reduced ? 0 : Infinity, ease: 'linear' }}
       />
     </div>
   );
 }
 
 function GenericVisualization({ scientist }: { scientist: ReturnType<typeof getScientistBySlug> }) {
+  const reduced = useReducedMotion();
   if (!scientist) return null;
   return (
     <div className="relative w-64 h-64 flex items-center justify-center">
@@ -674,7 +680,7 @@ function GenericVisualization({ scientist }: { scientist: ReturnType<typeof getS
           }}
           transition={{
             duration: 2,
-            repeat: Infinity,
+            repeat: reduced ? 0 : Infinity,
             delay: i * 0.25,
             ease: 'easeOut',
           }}
@@ -686,6 +692,7 @@ function GenericVisualization({ scientist }: { scientist: ReturnType<typeof getS
 
 // ---- MAIN PAGE ----
 export default function ScientistDetail() {
+  const reduced = useReducedMotion();
   const [match, params] = useRoute('/cientistas/:slug');
   const [isMarieLab, setIsMarieLab] = useState(false);
   const [labDone, setLabDone] = useState(false);
@@ -694,6 +701,11 @@ export default function ScientistDetail() {
   const isMarie = scientist?.slug === 'marie-curie';
 
   useEffect(() => {
+    if (!isMarie || reduced) {
+      setIsMarieLab(false);
+      setLabDone(false);
+      return;
+    }
     if (isMarie) {
       setIsMarieLab(true);
       const timer = setTimeout(() => {
@@ -702,7 +714,7 @@ export default function ScientistDetail() {
       }, 3000);
       return () => clearTimeout(timer);
     }
-  }, [isMarie]);
+  }, [isMarie, reduced]);
 
   if (!scientist) {
     return (
