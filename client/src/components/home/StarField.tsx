@@ -4,6 +4,7 @@
 // evitar conflito com vertexColors built-in do Three.js
 // ============================================================
 
+import { useReducedMotion } from "@/useReducedMotion";
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
@@ -14,6 +15,7 @@ interface StarFieldProps {
 }
 
 export default function StarField({ className = '', starCount = 5000, interactive = true }: StarFieldProps) {
+  const reduced = useReducedMotion();
   const mountRef = useRef<HTMLDivElement>(null);
   const mouseRef = useRef({ x: 0, y: 0 });
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -21,7 +23,7 @@ export default function StarField({ className = '', starCount = 5000, interactiv
 
   useEffect(() => {
     const mount = mountRef.current;
-    if (!mount) return;
+    if (!mount || reduced) return;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, mount.clientWidth / mount.clientHeight, 0.1, 2000);
@@ -135,7 +137,7 @@ export default function StarField({ className = '', starCount = 5000, interactiv
     }
 
     const handleResize = () => {
-      if (!mount) return;
+      if (!mount || reduced) return;
       camera.aspect = mount.clientWidth / mount.clientHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(mount.clientWidth, mount.clientHeight);
@@ -167,16 +169,23 @@ export default function StarField({ className = '', starCount = 5000, interactiv
       cancelAnimationFrame(frameRef.current);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
+      starsGeometry.dispose();
+      starsMaterial.dispose();
+      nebulaGeo1.dispose();
+      nebulaMat1.dispose();
+      nebulaGeo2.dispose();
+      nebulaMat2.dispose();
       renderer.dispose();
       if (mount.contains(renderer.domElement)) {
         mount.removeChild(renderer.domElement);
       }
     };
-  }, [starCount, interactive]);
+  }, [starCount, interactive, reduced]);
 
   return (
     <div
       ref={mountRef}
+      aria-hidden="true"
       className={`absolute inset-0 ${className}`}
       style={{ background: '#000000' }}
     />
