@@ -6,6 +6,7 @@
 export interface Scientist {
   id: number;
   slug: string;
+  reference: { institution: string; url: string };
   name: string;
   birthYear: number;
   deathYear?: number;
@@ -32,13 +33,14 @@ export const scientists: Scientist[] = [
   {
     id: 0,
     slug: 'marie-curie',
+    reference: { institution: 'Nobel Prize', url: 'https://www.nobelprize.org/prizes/physics/1903/marie-curie/facts/' },
     name: 'Marie Curie',
     birthYear: 1867,
     deathYear: 1934,
     nationality: 'Polonesa-Francesa',
     field: 'Física e Química',
     fieldCategory: 'Física',
-    tagline: 'Ela processou 1 tonelada de pechblenda para isolar 0,1g de Rádio. Duas vezes Nobel. Ninguém mais fez isso.',
+    tagline: 'Da pesquisa sobre radiação ao isolamento do rádio, recebeu o Nobel de Física e o de Química.',
     mainDiscovery: 'Marie Curie descobriu os elementos Polônio e Rádio, cunhou o termo "radioatividade" e foi a primeira pessoa a ganhar dois Prêmios Nobel em ciências diferentes. Seu trabalho fundou a física nuclear moderna e salvou milhões de vidas com aplicações médicas.',
     bio: [
       'Maria Skłodowska nasceu em Varsóvia, Polônia, em 1867, numa época em que mulheres não podiam frequentar universidades no país. Ela estudou secretamente na "Universidade Flutuante" — aulas clandestinas que se moviam de apartamento em apartamento para escapar da repressão czarista.',
@@ -57,7 +59,7 @@ export const scientists: Scientist[] = [
       'Seu segundo Nobel (1911) foi acompanhado de tentativas de impedi-la de ir à cerimônia',
     ],
     awards: [
-      { name: 'Nobel de Física', year: 1903, description: 'Pela descoberta da radioatividade, junto com Pierre Curie e Henri Becquerel' },
+      { name: 'Nobel de Física', year: 1903, description: 'Marie e Pierre Curie foram reconhecidos pelas pesquisas sobre a radiação descoberta por Henri Becquerel, que recebeu a outra metade do prêmio.' },
       { name: 'Nobel de Química', year: 1911, description: 'Pela descoberta dos elementos Polônio e Rádio' },
       { name: 'Medalha Davy', year: 1903, description: 'Pela descoberta do Rádio' },
     ],
@@ -73,6 +75,7 @@ export const scientists: Scientist[] = [
   {
     id: 1,
     slug: 'rosalind-franklin',
+    reference: { institution: 'Agência Espacial Europeia', url: 'https://www.esa.int/Science_Exploration/Human_and_Robotic_Exploration/Exploration/ExoMars/ESA_s_Mars_rover_has_a_name_Rosalind_Franklin' },
     name: 'Rosalind Franklin',
     birthYear: 1920,
     deathYear: 1958,
@@ -99,7 +102,7 @@ export const scientists: Scientist[] = [
     ],
     awards: [
       { name: 'Reconhecimento Póstumo pelo DNA', year: 1968, description: 'Watson reconhece sua contribuição em "A Dupla Hélice"' },
-      { name: 'Prêmio Rosalind Franklin (NASA)', year: 2021, description: 'O rover Mars 2020 foi renomeado em sua homenagem' },
+      { name: 'Rover Rosalind Franklin (ESA)', year: 2019, description: 'A Agência Espacial Europeia deu seu nome ao rover da missão ExoMars. O rover da missão Mars 2020 da NASA se chama Perseverance.' },
     ],
     legacy: 'A estrutura do DNA descoberta com a Photo 51 de Franklin é a base de toda a biotecnologia moderna: vacinas de mRNA, terapia genética, diagnósticos moleculares, medicina personalizada. Sem sua imagem, Watson e Crick não teriam chegado ao modelo correto.',
     funFact: 'A Photo 51 foi tirada por Franklin e seu estudante Raymond Gosling após 100 horas de exposição a raios-X. A imagem era tão nítida que Watson, ao vê-la, ficou "de queixo caído" — suas próprias palavras. Ele imediatamente soube que era a prova da hélice dupla.',
@@ -113,6 +116,7 @@ export const scientists: Scientist[] = [
   {
     id: 2,
     slug: 'ada-lovelace',
+    reference: { institution: 'Universidade de St Andrews', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/' },
     name: 'Ada Lovelace',
     birthYear: 1815,
     deathYear: 1852,
@@ -138,7 +142,7 @@ export const scientists: Scientist[] = [
     ],
     awards: [
       { name: 'Linguagem Ada (DoD)', year: 1980, description: 'O Departamento de Defesa dos EUA nomeou uma linguagem de programação em sua homenagem' },
-      { name: 'Dia Ada Lovelace', year: 2009, description: 'Segundo terça-feira de outubro — celebração de mulheres em STEM' },
+      { name: 'Dia Ada Lovelace', year: 2009, description: 'Segunda terça-feira de outubro — celebração de mulheres em STEM' },
     ],
     legacy: 'Ada Lovelace é a mãe da programação. A linguagem Ada, usada em sistemas críticos como aviação e defesa, foi nomeada em sua homenagem. Seu insight de que computadores poderiam ir além de cálculos é a base de toda a inteligência artificial moderna.',
     funFact: 'Ada Lovelace era viciada em apostas em corridas de cavalos. Ela tentou criar um sistema matemático para prever resultados — e perdeu muito dinheiro. Ironicamente, a primeira programadora da história tentou "hackear" as apostas com algoritmos.',
@@ -152,6 +156,7 @@ export const scientists: Scientist[] = [
   {
     id: 3,
     slug: 'katherine-johnson',
+    reference: { institution: 'NASA', url: 'https://www.nasa.gov/history/katherine-johnson-biography/' },
     name: 'Katherine Johnson',
     birthYear: 1918,
     deathYear: 2020,
@@ -192,6 +197,7 @@ export const scientists: Scientist[] = [
   {
     id: 4,
     slug: 'emmy-noether',
+    reference: { institution: 'Universidade de St Andrews', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Noether_Emmy/' },
     name: 'Emmy Noether',
     birthYear: 1882,
     deathYear: 1935,
@@ -232,6 +238,7 @@ export const scientists: Scientist[] = [
   {
     id: 5,
     slug: 'lise-meitner',
+    reference: { institution: 'American Physical Society', url: 'https://www.aps.org/apsnews/2015/02/1939-meitner-frisch-nuclear-fission' },
     name: 'Lise Meitner',
     birthYear: 1878,
     deathYear: 1968,
@@ -273,6 +280,7 @@ export const scientists: Scientist[] = [
   {
     id: 6,
     slug: 'grace-hopper',
+    reference: { institution: 'Universidade de St Andrews', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Hopper/' },
     name: 'Grace Hopper',
     birthYear: 1906,
     deathYear: 1992,
@@ -313,6 +321,7 @@ export const scientists: Scientist[] = [
   {
     id: 7,
     slug: 'hedy-lamarr',
+    reference: { institution: 'National Inventors Hall of Fame', url: 'https://www.invent.org/inductees/hedy-lamarr' },
     name: 'Hedy Lamarr',
     birthYear: 1914,
     deathYear: 2000,
@@ -352,6 +361,7 @@ export const scientists: Scientist[] = [
   {
     id: 8,
     slug: 'chien-shiung-wu',
+    reference: { institution: 'National Park Service', url: 'https://www.nps.gov/people/dr-chienshiung-wu.htm' },
     name: 'Chien-Shiung Wu',
     birthYear: 1912,
     deathYear: 1997,
@@ -392,6 +402,7 @@ export const scientists: Scientist[] = [
   {
     id: 9,
     slug: 'dorothy-hodgkin',
+    reference: { institution: 'Nobel Prize', url: 'https://www.nobelprize.org/prizes/chemistry/1964/hodgkin/facts/' },
     name: 'Dorothy Hodgkin',
     birthYear: 1910,
     deathYear: 1994,
@@ -430,6 +441,7 @@ export const scientists: Scientist[] = [
   {
     id: 10,
     slug: 'barbara-mcclintock',
+    reference: { institution: 'Nobel Prize', url: 'https://www.nobelprize.org/prizes/medicine/1983/mcclintock/facts/' },
     name: 'Barbara McClintock',
     birthYear: 1902,
     deathYear: 1992,
@@ -468,6 +480,7 @@ export const scientists: Scientist[] = [
   {
     id: 11,
     slug: 'vera-rubin',
+    reference: { institution: 'Carnegie Science', url: 'https://carnegiescience.edu/news/who-was-vera-rubin' },
     name: 'Vera Rubin',
     birthYear: 1928,
     deathYear: 2016,
@@ -507,6 +520,7 @@ export const scientists: Scientist[] = [
   {
     id: 12,
     slug: 'tu-youyou',
+    reference: { institution: 'Nobel Prize', url: 'https://www.nobelprize.org/prizes/medicine/2015/tu/facts/' },
     name: 'Tu Youyou',
     birthYear: 1930,
     deathYear: undefined,
@@ -545,6 +559,7 @@ export const scientists: Scientist[] = [
   {
     id: 13,
     slug: 'mae-jemison',
+    reference: { institution: 'National Women’s History Museum', url: 'https://www.womenshistory.org/education-resources/biographies/mae-jemison' },
     name: 'Mae Jemison',
     birthYear: 1956,
     deathYear: undefined,
@@ -584,6 +599,7 @@ export const scientists: Scientist[] = [
   {
     id: 14,
     slug: 'cecilia-payne',
+    reference: { institution: 'Biblioteca Wolbach de Harvard', url: 'https://library.cfa.harvard.edu/women-at-hco/cecilia-payne-gaposchkin' },
     name: 'Cecilia Payne-Gaposchkin',
     birthYear: 1900,
     deathYear: 1979,

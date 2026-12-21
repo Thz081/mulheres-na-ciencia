@@ -733,6 +733,18 @@ export default function ScientistDetail() {
       <DiscoverySection scientist={scientist} />
       <GenderBarriersSection scientist={scientist} />
       <LegacySection scientist={scientist} />
+      <aside aria-label="Para saber mais" className="max-w-3xl mx-auto px-6 py-8">
+        <h2 className="font-display text-xl text-white mb-3">Para saber mais</h2>
+        <a href={scientist.reference.url} className="text-sky-300 underline underline-offset-4">
+          {scientist.name} · {scientist.reference.institution}
+        </a>
+        {scientist.slug === "rosalind-franklin" && (
+          <a className="block mt-4 text-sky-300 underline underline-offset-4"
+            href="https://www.nasa.gov/image-article/mars-2020-rover-gets-name-perseverance/">
+            A escolha do nome Perseverance · NASA
+          </a>
+        )}
+      </aside>
       <SecretSection scientist={scientist} />
 
       {/* Nobel Badge para Marie Curie */}
