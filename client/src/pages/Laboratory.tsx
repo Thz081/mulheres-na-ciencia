@@ -171,9 +171,10 @@ const DNA_COLORS: Record<string, string> = {
 
 function DNAAssembly() {
   const sequence = ['A', 'T', 'G', 'C', 'A', 'G', 'T', 'C'];
-  const [answers, setAnswers] = useState<(string | null)[]>(Array(8).fill(null));
+  const [answers, setAnswers] = useState<(string | null)[]>(Array(sequence.length).fill(null));
+  const [feedback, setFeedback] = useState('');
   const [completed, setCompleted] = useState(false);
-  const [errors, setErrors] = useState<boolean[]>(Array(8).fill(false));
+  const [errors, setErrors] = useState<boolean[]>(Array(sequence.length).fill(false));
 
   const handleSelect = (index: number, base: string) => {
     const correct = DNA_PAIRS[sequence[index]];
@@ -181,6 +182,7 @@ function DNAAssembly() {
     const newErrors = [...errors];
     newAnswers[index] = base;
     newErrors[index] = base !== correct;
+    setFeedback(`Linha ${index + 1}. ${newErrors[index] ? 'Tente de novo.' : 'Correto!'}`);
     setAnswers(newAnswers);
     setErrors(newErrors);
 
@@ -190,8 +192,9 @@ function DNAAssembly() {
   };
 
   const reset = () => {
-    setAnswers(Array(8).fill(null));
-    setErrors(Array(8).fill(false));
+    setAnswers(Array(sequence.length).fill(null));
+    setErrors(Array(sequence.length).fill(false));
+    setFeedback("");
     setCompleted(false);
   };
 
@@ -207,7 +210,7 @@ function DNAAssembly() {
         </button>
       </div>
 
-      <div className="rounded-2xl p-6" style={{ background: 'rgba(168,85,247,0.05)', border: '1px solid rgba(168,85,247,0.2)' }}>
+      <div className="rounded-2xl p-2 sm:p-6" style={{ background: 'rgba(168,85,247,0.05)', border: '1px solid rgba(168,85,247,0.2)' }}>
         {/* Regra de pareamento */}
         <div className="flex justify-center gap-4 mb-6">
           {Object.entries(DNA_PAIRS).map(([base, pair]) => (
@@ -219,10 +222,13 @@ function DNAAssembly() {
           ))}
         </div>
 
+        <p role="status" className="mb-3 text-sm text-white">
+          {completed ? 'Atividade concluída!' : feedback}
+        </p>
         {/* Sequência */}
         <div className="flex flex-col gap-3">
           {sequence.map((base, i) => (
-            <div key={i} className="flex items-center gap-4">
+            <div key={i} role="group" aria-label={`Linha ${i + 1}, ${base}`} className="flex flex-wrap items-center gap-1 sm:gap-4">
               {/* Base original */}
               <div
                 className="w-10 h-10 rounded-lg flex items-center justify-center font-mono font-bold text-lg flex-shrink-0"
@@ -239,13 +245,14 @@ function DNAAssembly() {
               </div>
 
               {/* Opções */}
-              <div className="flex gap-2 flex-shrink-0">
+              <div className="flex gap-1 flex-shrink-0">
                 {['A', 'T', 'G', 'C'].map((option) => (
                   <button
                     key={option}
+                    aria-pressed={answers[i] === option}
                     onClick={() => handleSelect(i, option)}
                     disabled={completed}
-                    className="w-9 h-9 rounded-lg font-mono font-bold text-sm transition-all"
+                    className="w-10 h-11 rounded-lg font-mono font-bold text-sm transition-all"
                     style={{
                       backgroundColor: answers[i] === option
                         ? errors[i] ? 'rgba(239,68,68,0.3)' : `${DNA_COLORS[option]}30`
@@ -287,8 +294,7 @@ function DNAAssembly() {
             <div className="text-2xl mb-2">🧬</div>
             <p className="text-[#A855F7] font-display font-bold mb-1">Hélice Dupla Completa!</p>
             <p className="text-white/60 text-sm">
-              Você montou o DNA! Rosalind Franklin descobriu essa estrutura em 1952 com a Photo 51 —
-              a imagem de raios-X mais importante da história da biologia.
+              <a className="underline" href="/cientistas/rosalind-franklin">Conheça a pesquisa de Rosalind Franklin</a>
             </p>
           </motion.div>
         )}
