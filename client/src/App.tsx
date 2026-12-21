@@ -30,8 +30,8 @@ function Router() {
       <Route path="/genero-e-ciencia" component={GenderScience} />
       <Route path="/laboratorio" component={Laboratory} />
       <Route path="/quiz" component={Quiz} />
-      <Route path="/404" component={NotFound} />
-      <Route component={NotFound} />
+      <Route path="/404"><NotFound /></Route>
+      <Route><NotFound /></Route>
     </Switch>
   );
 }
